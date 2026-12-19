@@ -1,0 +1,4 @@
+config/config.php
+storage/
+tests/e2e/out/
+ADMIN-LOGIN.txt
