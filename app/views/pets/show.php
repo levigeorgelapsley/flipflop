@@ -1,4 +1,4 @@
-<?php /** @var array $pet @var array $history @var array $appointments @var array $user */
+<?php
 $isVet = $user['role'] === ROLE_VET;
 ?>
 <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
@@ -41,7 +41,6 @@ $isVet = $user['role'] === ROLE_VET;
         <p class="empty text-center py-5">No visits recorded yet.</p>
       <?php else: ?>
         <?php
-        // One running table, newest visit first, with the columns of the clinic's paper Patient's Record.
         $cut = fn(?string $t) => $t ? e(mb_strimwidth($t, 0, 160, '…')) : '—';
         ?>
         <div class="table-wrap table-responsive visits">

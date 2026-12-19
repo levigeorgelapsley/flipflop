@@ -1,4 +1,3 @@
-/* Schedule: check every 30 seconds whether appointments changed, and offer to show the latest. */
 (function () {
   'use strict';
   var box = document.querySelector('[data-schedule-stamp]');

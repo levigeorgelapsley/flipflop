@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Module 0, integration: login rules against the database, and the login flow through Apache.
 
 test('login works with the right email and password', function () {
     $u = make_user(ROLE_STAFF);
@@ -126,7 +125,6 @@ test('HTTP: logging out ends the session', function () {
     assert_eq(200, $c->status, 'login page shown again');
 });
 
-/** The CSRF token lives in the session; any signed-in page carries it in the log-out form. */
 function tokenFromSession(TestClient $c): string
 {
     $c->get('no-such-page-for-token');

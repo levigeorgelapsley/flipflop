@@ -1,4 +1,4 @@
-<?php /** @var array $payment @var array $bill @var array $user */
+<?php
 $p = $payment;
 $b = $bill;
 ?>

@@ -1,12 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Module 1: Dashboard Management – System Overview (Table 12, Figure 30).
 
-/**
- * The six figures from Table 12 for a period (default: this month), plus today's count.
- * Revenue counts cash actually received in the period; pending payments are all unpaid balances.
- */
 function dashboard_metrics(?string $from = null, ?string $to = null): array
 {
     $from ??= date('Y-m-01');
@@ -47,7 +42,6 @@ function todays_schedule(): array
                   ORDER BY a.appointment_time");
 }
 
-/** "Coming up": the next 3 visits after today that are still on, pending or confirmed. */
 function upcoming_appointments(int $limit = 3): array
 {
     return q_all("SELECT a.appointment_id, a.appointment_date, a.appointment_time, s.status_name, p.pet_name, pt.type_name,
@@ -88,7 +82,6 @@ route('GET', '/dashboard', function () {
     ]);
 });
 
-// Live figures for the dashboard (refreshed by the page every minute).
 route('GET', '/dashboard/metrics', function () {
     $user = require_staff();
     $m = dashboard_metrics();

@@ -1,12 +1,10 @@
 <?php
 declare(strict_types=1);
 
-// Rebuild the e2e database and create the starting accounts. Prints them as JSON.
 // Test database only; these passwords exist nowhere else.
 
 putenv('PAWS_ENV=e2e');
 $root = dirname(__DIR__, 2);
-// Remove the report files of the previous run before its database is dropped.
 try {
     $old = new PDO('mysql:host=127.0.0.1;dbname=paws_e2e;charset=utf8mb4', getenv('MYSQL_ROOT_USER') ?: 'root', getenv('MYSQL_ROOT_PASS') ?: '');
     foreach ($old->query('SELECT stored_name FROM generated_reports')->fetchAll(PDO::FETCH_COLUMN) as $name) {

@@ -1,9 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Module 5, integration: restock, adjustments with reasons, low stock alerts, filters, and the stock books balancing.
 
-/** A staff member, two vets, and an item created the way the clinic creates one (opening stock logged). */
 function m5_world(int $opening = 30, int $reorder = 10): array
 {
     $staff = make_user(ROLE_STAFF);

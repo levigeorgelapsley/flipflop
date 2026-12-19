@@ -1,4 +1,4 @@
-<?php /** @var string $tab */ ?>
+<?php ?>
 <div class="page-head mb-3"><h1>Settings</h1></div>
 <nav class="settings-tabs mb-4" aria-label="Settings sections" data-scroll-tabs>
   <ul class="nav nav-underline flex-nowrap">

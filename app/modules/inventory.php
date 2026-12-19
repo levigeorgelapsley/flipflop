@@ -1,9 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Module 5: Inventory Management (Tables 23–24; Figures 5, 25, 37, 49 and 59).
-// Stock lives in batches. Every change (restock, adjustment, billing) is one inventory_transactions row
-// with the quantity before and after, who made it and why: the audit trail Table 24 asks for.
 
 const ADJUST_REASONS = [
     'expired' => 'Expired',
@@ -19,12 +16,10 @@ function inventory_enabled(): bool
     return true;
 }
 
-/** Items with stock figures, filtered (Figure 37). $stock: in, low, out, expiring. */
 function inventory_list(string $term = '', string $stock = '', string $category = ''): array
 {
     $rows = stock_levels();
     $soon = date('Y-m-d', strtotime('+' . EXPIRY_WARNING_DAYS . ' days'));
-    // Average unit cost of the stock on hand, for every item in one query (not one query per item).
     $costs = array_column(q_all('SELECT medication_id, COALESCE(ROUND(SUM(stock_quantity * unit_cost) / NULLIF(SUM(stock_quantity), 0), 2), 0) AS cost FROM inventory WHERE stock_quantity > 0 GROUP BY medication_id'), 'cost', 'medication_id');
     foreach ($rows as &$r) {
         $r['cost'] = (string) ($costs[$r['medication_id']] ?? '0');
@@ -71,7 +66,6 @@ function find_stock_item(int $medicationId): array
     return $item;
 }
 
-/** Add a delivery (Table 24 "add"): to an existing batch, or as a new batch. Returns the inventory id. */
 function restock(int $medicationId, array $input, array $actor): int
 {
     $v = validate($input, [
@@ -124,7 +118,6 @@ function restock(int $medicationId, array $input, array $actor): int
     return $id;
 }
 
-/** Correct one batch (Table 24 "add/subtract") with a required reason. Returns the new batch quantity. */
 function adjust_stock(int $medicationId, array $input, array $actor): int
 {
     $v = validate($input, [
@@ -166,11 +159,6 @@ function adjust_stock(int $medicationId, array $input, array $actor): int
     return $newQty;
 }
 
-/**
- * Low stock alert (Table 23, Figure 5): email the veterinarians (administrators) when a stock change takes an item
- * down to its reorder level, and again when it runs out. Each crossing alerts once; restocking re-arms it.
- * $taken: medication_id => units just taken out. Returns the number of items alerted.
- */
 function check_low_stock(array $taken): int
 {
     if (setting('notify_low_stock', '1') !== '1') {
@@ -203,7 +191,6 @@ function check_low_stock(array $taken): int
     return $alerted;
 }
 
-/** Medication categories that have items, for the filter. */
 function inventory_categories(): array
 {
     $names = array_column(q_all("SELECT DISTINCT c.category_name FROM medication_categories c JOIN medications m ON m.med_category_id = c.med_category_id WHERE m.status = 'active' ORDER BY c.category_name"), 'category_name');

@@ -1,4 +1,4 @@
-<?php /** @var array $me @var array $errors @var array $state @var string $form @var string $path */
+<?php
 $detailsErrors = $form === 'password' ? [] : $errors;
 $pwErrors = $form === 'password' ? $errors : [];
 $isOwner = $me['role'] === ROLE_OWNER;

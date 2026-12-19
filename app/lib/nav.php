@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/** Navigation by role. The server still checks the role on every route; this only decides what is shown. */
 function nav_items(array $user): array
 {
     if ($user['role'] === ROLE_OWNER) {

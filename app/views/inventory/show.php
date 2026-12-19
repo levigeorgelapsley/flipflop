@@ -1,4 +1,4 @@
-<?php /** @var array $item @var array $errors @var array $state @var string $open */
+<?php
 $i = $item;
 $unit = $i['unit_of_measure'];
 $restockErrors = $open === 'restock' ? $errors : [];

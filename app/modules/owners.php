@@ -1,8 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Module 2: Records Management – Owner Records (Table 14, Figure 55).
-// Owners are users with the role "owner". One added by staff has no password until they register online.
 
 function owner_rules(): array
 {
@@ -18,7 +16,6 @@ function owner_rules(): array
     ];
 }
 
-/** Create or update an owner. Returns the owner's user id. */
 function save_owner(array $input, ?int $id = null): int
 {
     $v = validate($input, owner_rules());
@@ -42,7 +39,6 @@ function find_owner(int $id): array
     return $o;
 }
 
-/** Owners with their pets' names (so searching "Bantay" finds the owner too). */
 function owner_list(string $term = ''): array
 {
     $rows = q_all("SELECT u.user_id, u.first_name, u.last_name, u.email, u.contact_number, u.city, u.status, u.password IS NOT NULL AS has_login,
@@ -63,7 +59,6 @@ function owner_options(): array
     return $o;
 }
 
-/** Owners may only be deleted when nothing refers to them; otherwise keep the history. */
 function delete_owner(int $id): void
 {
     find_owner($id);

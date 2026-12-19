@@ -1,8 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Module 8, integration: user management (Table 30) with its safeguards, system preferences (Table 31)
-// taking effect across the system, the email log, My account for clinic users, and vet-only access.
 
 function m8_user(array $over = []): array
 {
@@ -60,7 +58,6 @@ test('users: you cannot demote or turn off yourself, and the last active veterin
     $other = fn($over) => save_clinic_user(m8_user(['email' => $vet2['email'], 'username' => $vet2['username'], 'password' => '', 'password_confirm' => ''] + $over), $vet, (int) $vet2['user_id']);
     $other(['role' => ROLE_STAFF]);   // allowed: $vet is still an active veterinarian
     assert_same('staff', q_value('SELECT role FROM users WHERE user_id = ?', [$vet2['user_id']]));
-    // Now $vet is the only active veterinarian; another vet cannot turn them off either.
     $vet3 = make_user(ROLE_VET, ['status' => 'inactive']);
     assert_eq(0, other_active_vets((int) $vet['user_id']), 'only one active vet');
     assert_throws(UserError::class, fn() => delete_clinic_user((int) $vet['user_id'], $vet3), null, 'at least one active veterinarian');

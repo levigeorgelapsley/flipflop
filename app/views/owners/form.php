@@ -1,4 +1,4 @@
-<?php /** @var ?array $owner @var array $errors @var array $state */
+<?php
 $o = $owner ?? [];
 $v = fn($k) => $o[$k] ?? '';
 $action = $owner ? url('owners/' . $owner['user_id'] . '/edit') : url('owners/new');

@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/** Errors a user can act on; shown as a message, never as a crash. */
 class UserError extends RuntimeException
 {
     public function __construct(string $message, public array $fieldErrors = [])
@@ -75,7 +74,6 @@ function query_param(string $key, string $default = ''): string
     return is_string($v) ? trim($v) : $default;
 }
 
-/** Keep the submitted form values so a form can be shown again with errors. */
 function old(string $key, mixed $default = ''): mixed
 {
     return $GLOBALS['__old'][$key] ?? $default;
@@ -97,7 +95,6 @@ function render_partial(string $view, array $data = []): string
     if (!is_file($file)) {
         throw new RuntimeException("View not found: $view");
     }
-    // The template sees only its data: no local variable here can shadow a value such as $view.
     $include = static function () {
         extract(func_get_arg(1));
         include func_get_arg(0);
@@ -130,12 +127,6 @@ function client_ip(): string
     return substr((string) ($_SERVER['REMOTE_ADDR'] ?? 'cli'), 0, 45);
 }
 
-/**
- * The visitor sees only the friendly message; the details go to PHP's error log
- * (XAMPP: C:\xampp\php\logs\php_error_log, or C:\xampp\apache\logs\error.log when that folder is missing)
- * and, with the stack trace, to storage/logs/app.log.
- * Logging must never stop the friendly page from showing, so a failed write is reported, not thrown.
- */
 function log_error(Throwable $err): void
 {
     $where = ($_SERVER['REQUEST_METHOD'] ?? 'CLI') . ' ' . ($_SERVER['REQUEST_URI'] ?? '');

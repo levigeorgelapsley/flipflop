@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Module 0, unit: validation, escaping, password rules, forgiving search, formatting.
 
 test('validate: a missing required field gets a plain message', function () {
     assert_throws(UserError::class, fn() => validate(['pet_name' => ''], ['pet_name' => ['pet name', 'required|max:50']]), 'pet_name', 'Enter the pet name.');

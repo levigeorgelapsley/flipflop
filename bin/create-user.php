@@ -1,11 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Create the first staff account from the command line (the Settings page manages the rest).
- *   php bin/create-user.php --role=veterinarian --email=vet@example.com --first=Ana --last=Cruz
- * A random password is generated and printed once. Change it after logging in.
- */
 
 require __DIR__ . '/../app/bootstrap.php';
 

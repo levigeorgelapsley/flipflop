@@ -1,4 +1,4 @@
-<?php /** @var array $rows @var string $status @var array $counts @var array $mail */
+<?php
 $waiting = ($counts['queued'] ?? 0) + ($counts['failed'] ?? 0);
 ?>
 <?= render_partial('settings/_tabs', ['tab' => 'email']) ?>

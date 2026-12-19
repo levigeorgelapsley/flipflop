@@ -1,4 +1,4 @@
-<?php /** @var array $errors @var array $state @var array $s @var array $mail */
+<?php
 $old = $GLOBALS['__old'] ?? [];
 $posted = $old !== [];
 $val = fn($k, $d = '') => (string) ($old[$k] ?? ($s[$k] ?? $d));

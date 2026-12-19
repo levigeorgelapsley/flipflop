@@ -1,5 +1,4 @@
 <?php
-/** @var ?array $pet @var array $errors @var array $state @var array $types @var array $breeds @var string $action @var string $cancel @var bool $chooseOwner */
 $p = $pet ?? [];
 $v = fn($k) => $p[$k] ?? '';
 $owners = $owners ?? [];

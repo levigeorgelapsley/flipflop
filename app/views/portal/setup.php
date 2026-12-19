@@ -1,4 +1,4 @@
-<?php /** @var array $user @var array $errors @var array $state @var string $token */ ?>
+<?php ?>
 <h1>Set your password</h1>
 <p class="lead">Hello <?= e($user['first_name']) ?>. Choose a password for <strong><?= e($user['email']) ?></strong>. Your pets and visits already on file at the clinic will be in your account.</p>
 <?= form_alert($state) ?>

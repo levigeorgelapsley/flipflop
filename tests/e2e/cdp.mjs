@@ -1,4 +1,3 @@
-// Minimal Chrome driver over the DevTools protocol. No packages: Node's built-in WebSocket and fetch.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync, existsSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -65,7 +64,6 @@ class Browser {
     if (msg.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(msg.params.type)) this.problems.push('console ' + msg.params.type + ': ' + msg.params.args.map((a) => a.value ?? a.description).join(' '));
     if (msg.method === 'Log.entryAdded' && msg.params.entry.level === 'error') {
       const t = msg.params.entry.text || '';
-      // Expected 4xx pages (validation 422, access 403) are part of the tests; other errors are not.
       if (!/status of (403|404|422)/.test(t)) this.problems.push('browser: ' + t);
     }
     if (msg.method === 'Page.javascriptDialogOpening') {
@@ -113,7 +111,6 @@ class Browser {
   async title() { return this.eval('document.title'); }
   async bodyText() { return this.eval('document.body.innerText'); }
 
-  /** Type into a field like a user: focus, set value, fire input and change. */
   async fill(sel, value) {
     const ok = await this.eval(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return false;
       el.focus(); el.value = ${JSON.stringify(String(value))};
@@ -131,7 +128,6 @@ class Browser {
     await this.eval(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (el.checked !== ${on}) el.click(); })()`);
   }
 
-  /** Click with a real mouse event at the element's centre (so hit-testing and overlays count). */
   async click(sel, { navigates = false } = {}) {
     const box = await this.eval(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return null;
       el.scrollIntoView({block: 'center'}); const r = el.getBoundingClientRect(); return {x: r.x + r.width / 2, y: r.y + r.height / 2}; })()`);
@@ -143,7 +139,6 @@ class Browser {
     if (loaded) { await loaded; await sleep(80); } else { await sleep(120); }
   }
 
-  /** Click the first button or link whose visible text includes `label`. */
   async clickText(label, opts = {}, scope = 'button, a') {
     const sel = await this.eval(`(() => { const els = [...document.querySelectorAll(${JSON.stringify(scope)})].filter(e => e.offsetParent !== null && e.innerText.trim().includes(${JSON.stringify(label)}));
       if (!els.length) return null; els[0].setAttribute('data-e2e-click', '1'); return '[data-e2e-click="1"]'; })()`);
@@ -165,7 +160,6 @@ class Browser {
     await this.eval(`document.querySelector(${JSON.stringify(sel)}).dispatchEvent(new Event('change', {bubbles: true}))`);
   }
 
-  /** Width of content that sticks out past the viewport (0 = no sideways scrolling). */
   async overflowX() {
     return this.eval('Math.max(0, document.documentElement.scrollWidth - window.innerWidth)');
   }
@@ -173,10 +167,8 @@ class Browser {
   async screenshot(path, { fullPage = true } = {}) {
     mkdirSync(dirname(path), { recursive: true });
     let clip;
-    // Start from the top and let layout transitions (the phone menu drawer) finish first.
     await this.eval('window.scrollTo(0, 0)');
     await sleep(350);
-    // In a full-page capture a sticky bar would be drawn mid-page; show it in its place at the end instead.
     if (fullPage) await this.eval('document.querySelectorAll(".sticky-mobile").forEach(el => { el.style.setProperty("position", "static", "important"); el.style.setProperty("margin-bottom", "0", "important"); })');
     if (fullPage) {
       const { contentSize } = await this.send('Page.getLayoutMetrics');

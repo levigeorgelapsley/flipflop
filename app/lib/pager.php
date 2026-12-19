@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/** Split rows into pages. Returns [rows on this page, page number, page count, total]. */
 function paginate(array $rows, int $perPage = 25): array
 {
     $total = count($rows);
@@ -28,7 +27,6 @@ function pager_html(int $page, int $pages, int $total, string $path, string $nou
     return $html . '</nav>';
 }
 
-/** Back link at the top of detail and form pages. */
 function back_link(string $path, string $label): string
 {
     return '<a class="back d-inline-flex align-items-center gap-1 mb-2" href="' . e(url($path)) . '">' . icon('arrow-left') . '<span>' . e($label) . '</span></a>';

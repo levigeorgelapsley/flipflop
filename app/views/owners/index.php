@@ -1,4 +1,4 @@
-<?php /** @var array $rows @var int $page @var int $pages @var int $total @var string $term */ ?>
+<?php ?>
 <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
   <div>
     <h1>Owners</h1>

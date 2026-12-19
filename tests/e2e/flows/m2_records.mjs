@@ -1,10 +1,8 @@
-// Module 2 end-to-end: owners, pets, services, medications and medical records, clicked through as staff and as the vet.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { expect, expectText } from '../expect.mjs';
 
-// A real 240x180 PNG (soft teal-to-cream stripes) so the server's image check accepts it and the page shows a picture.
 function makePng(w = 240, h = 180) {
   const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
   const crc = (buf) => { let c = 0xffffffff; for (const b of buf) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };

@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Module 8, unit: username rules, the role descriptions, and the settings lists the forms offer.
 
 test('usernames: 3 to 50 safe characters, no spaces, and not taken', function () {
     $u = make_user(ROLE_STAFF, ['username' => 'liza.santos']);

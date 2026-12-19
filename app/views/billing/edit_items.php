@@ -1,6 +1,4 @@
 <?php
-/** @var array $bill @var array $errors @var array $state @var array $catalogue @var array $catalogueData */
-// Editing an unpaid bill: items, discount, due date and notes. The stock follows the items.
 $b = $bill;
 $old = $GLOBALS['__old'] ?? [];
 if (isset($old['item_ref'])) {

@@ -1,10 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Settings from config/config.php (gitignored; see config/config.example.php).
- * PAWS_ENV picks an override block from 'envs', e.g. the e2e and test databases.
- */
 function config(?string $key = null, mixed $default = null): mixed
 {
     static $config = null;
@@ -20,7 +16,6 @@ function config(?string $key = null, mixed $default = null): mixed
         }
         unset($config['envs']);
     }
-    // Tests may change settings for one test (for example, point email at a closed port).
     $cfg = empty($GLOBALS['__config_override']) ? $config : array_replace_recursive($config, $GLOBALS['__config_override']);
     if ($key === null) {
         return $cfg;

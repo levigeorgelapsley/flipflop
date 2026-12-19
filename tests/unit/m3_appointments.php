@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Module 3, unit: time arithmetic, the status workflow and email safety.
 
 test('times convert to minutes and back', function () {
     assert_same(570, tmin('09:30'));

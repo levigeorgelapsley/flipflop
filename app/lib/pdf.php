@@ -1,27 +1,16 @@
 <?php
 declare(strict_types=1);
 
-/*
- * A small PDF writer in plain PHP, enough for the clinic's reports: A4 pages, the built-in
- * Helvetica fonts (nothing embedded, every PDF reader has them), text, lines and filled boxes.
- *
- * Coordinates are in points (1/72 inch) from the TOP-left corner of the page; the class turns
- * them into PDF's bottom-left coordinates. Text is UTF-8 in, Windows-1252 out (the encoding the
- * built-in fonts use); characters outside it are replaced (pdf_encode below).
- */
 class Pdf
 {
     public float $w;
     public float $h;
-    /** @var list<string> page content streams */
     private array $pages = [];
     private string $font = 'Helvetica';
     private float $size = 10;
     private string $title = '';
-    /** Page that drawing goes to; null means the last page. */
     private ?int $current = null;
 
-    /** @param 'P'|'L' $orientation */
     public function __construct(string $orientation = 'P')
     {
         [$this->w, $this->h] = $orientation === 'L' ? [841.89, 595.28] : [595.28, 841.89];
@@ -49,7 +38,6 @@ class Pdf
         $this->size = $size;
     }
 
-    /** Width of UTF-8 text in points at the current font and size. */
     public function width(string $text, ?bool $bold = null, ?float $size = null): float
     {
         $font = $bold === null ? $this->font : ($bold ? 'Helvetica-Bold' : 'Helvetica');
@@ -62,7 +50,6 @@ class Pdf
         return $sum * ($size ?? $this->size) / 1000;
     }
 
-    /** Text with its top-left corner at (x, y). $align: L, R (x is the right edge) or C (x is the centre). */
     public function text(float $x, float $y, string $text, string $color = '#333333', string $align = 'L'): void
     {
         if ($align !== 'L') {
@@ -74,7 +61,6 @@ class Pdf
         $this->out(sprintf('BT %s rg /%s %.2F Tf %.2F %.2F Td (%s) Tj ET', pdf_rgb($color), $font, $this->size, $x, $baseline, pdf_escape(pdf_encode($text))));
     }
 
-    /** Text that wraps at $maxWidth. Returns the height used. */
     public function paragraph(float $x, float $y, float $maxWidth, string $text, string $color = '#333333', float $leading = 1.35): float
     {
         $lines = $this->wrap($text, $maxWidth);
@@ -84,7 +70,6 @@ class Pdf
         return count($lines) * $this->size * $leading;
     }
 
-    /** Split text into lines no wider than $maxWidth; long words are broken. */
     public function wrap(string $text, float $maxWidth): array
     {
         $out = [];
@@ -114,7 +99,6 @@ class Pdf
         return $out;
     }
 
-    /** Shorten text with an ellipsis so it fits $maxWidth. */
     public function fit(string $text, float $maxWidth): string
     {
         if ($this->width($text) <= $maxWidth) {
@@ -138,7 +122,6 @@ class Pdf
         $this->out(sprintf('%s RG %.2F w %.2F %.2F m %.2F %.2F l S', pdf_rgb($color), $lineWidth, $x1, $this->h - $y1, $x2, $this->h - $y2));
     }
 
-    /** Run $draw(Pdf, pageNumber, pageCount) on every page, for headers or footers that need the total. */
     public function eachPage(callable $draw): void
     {
         $total = count($this->pages);
@@ -159,7 +142,6 @@ class Pdf
     }
 
 
-    /** The finished PDF file as a string. */
     public function output(): string
     {
         if (!$this->pages) {
@@ -201,7 +183,6 @@ class Pdf
     }
 }
 
-/** UTF-8 to Windows-1252 for the built-in fonts. The peso sign is not in that set, so it becomes "PHP ". */
 function pdf_encode(string $text): string
 {
     $text = strtr($text, ['₱' => 'PHP ', '→' => '->', '←' => '<-', '−' => '-', '≥' => '>=', '≤' => '<=', "\u{00A0}" => ' ', "\u{2009}" => ' ', "\u{202F}" => ' ']);

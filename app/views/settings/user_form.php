@@ -1,4 +1,4 @@
-<?php /** @var ?array $u @var array $admin @var array $errors @var array $state */
+<?php
 $v = fn($k, $d = '') => $u[$k] ?? $d;
 $self = $u && (int) $u['user_id'] === (int) $admin['user_id'];
 ?>

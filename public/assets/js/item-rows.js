@@ -1,4 +1,3 @@
-/* Repeating rows (service supplies, bill items): add and remove rows without reloading. */
 (function () {
   'use strict';
   var box = document.querySelector('[data-item-rows]');

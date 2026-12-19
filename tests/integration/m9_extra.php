@@ -2,9 +2,7 @@
 declare(strict_types=1);
 
 // requests waiting to be confirmed sit at the top of the Dashboard
-// and Appointments; the clinic's earnings and totals are for the veterinarian only; staff keep medical records.
 
-/** A clinic day on or after tomorrow. */
 function r2_open_day(): string
 {
     $day = date('Y-m-d', strtotime('+1 day'));
@@ -43,7 +41,6 @@ test('HTTP: a new owner request shows at the top of the Dashboard and Appointmen
     $staff->get('dashboard');
     assert_not_contains('data-requests', $staff->body, 'no block while nothing is waiting');
 
-    // The owner requests a visit in the portal (the same code the portal form runs).
     $id = on_e2e_db(fn() => save_appointment(['pet_id' => $w['pet']['pet_id'], 'appointment_date' => r2_open_day(), 'appointment_time' => '10:00', 'services' => [$w['svc']['service_id']]], $w['o']));
 
     foreach (['staff' => $staff, 'vet' => (new TestClient())->login($w['vet']['email'])] as $who => $c) {

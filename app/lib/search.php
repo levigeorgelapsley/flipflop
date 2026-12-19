@@ -1,10 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Forgiving search: partial words and small misspellings still match.
- * Scores one record's text against the typed term; 0 means no match.
- */
 function search_score(string $term, string ...$fields): int
 {
     $term = search_normalise($term);
@@ -47,7 +43,6 @@ function token_score(string $token, string $word): int
     if (strlen($token) < 3) {
         return 0;
     }
-    // Compare against the start of the word too, so "bel" ~ "bella" and "chrlie" ~ "charlie".
     $allowed = strlen($token) <= 4 ? 1 : (strlen($token) <= 7 ? 2 : 3);
     $distance = min(levenshtein($token, $word), levenshtein($token, substr($word, 0, strlen($token))));
     if ($distance <= $allowed) {
@@ -67,10 +62,6 @@ function search_normalise(string $s): string
     return trim(preg_replace('/\s+/', ' ', $s) ?? '');
 }
 
-/**
- * Rank rows by search_score over the chosen fields; keep only matches.
- * @param callable(array):array $fieldsOf  returns the strings to search in for one row
- */
 function search_rank(array $rows, string $term, callable $fieldsOf, int $limit = 200): array
 {
     if (search_normalise($term) === '') {

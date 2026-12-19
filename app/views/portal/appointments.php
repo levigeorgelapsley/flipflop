@@ -1,4 +1,4 @@
-<?php /** @var array $upcoming @var array $past @var bool $hasPets */ ?>
+<?php ?>
 <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
   <div><h1>Appointments</h1><p>Requests stay pending until the clinic confirms them by email.</p></div>
   <a class="btn btn-primary" href="<?= e(url($hasPets ? 'portal/appointments/new' : 'portal/pets/new')) ?>"><?= icon($hasPets ? 'calendar' : 'plus') ?><span><?= $hasPets ? 'Request an appointment' : 'Add your first pet' ?></span></a>

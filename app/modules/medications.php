@@ -1,9 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Module 2: Records Management – Medication Records (Table 16, Figure 57).
-// The medications table also holds equipment and pet food. Stock lives in inventory batches (Table 50);
-// a new item's opening stock becomes its first batch and is logged as an inventory transaction.
 
 function medication_rules(bool $isNew): array
 {
@@ -93,7 +90,6 @@ function find_medication(int $id): array
     return $m;
 }
 
-/** All items with stock figures; includes inactive items when asked. */
 function medication_list(string $term = '', string $stock = '', bool $includeInactive = false): array
 {
     $rows = q_all("SELECT m.medication_id, m.medication_name, m.unit_of_measure, m.unit_price, m.status, c.category_name,

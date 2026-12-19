@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Module 1, integration: dashboard figures against real data, and access through Apache.
 
 function m1_bill(int $ownerId, int $staffId, string $total, string $status, array $payments = [], ?string $date = null): int
 {

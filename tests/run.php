@@ -1,16 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Unit and integration tests. No external test framework.
- *   C:\xampp\php\php.exe tests/run.php                 all tests
- *   C:\xampp\php\php.exe tests/run.php billing         only files whose name contains "billing"
- *
- * Unit tests:        tests/unit/*.php         (logic only)
- * Integration tests: tests/integration/*.php  (logic against a fresh paws_test database,
- *                                              and HTTP requests through Apache to /paws-e2e)
- * Each file registers tests with test('description', fn() => ...).
- */
 
 putenv('PAWS_ENV=test');
 $root = dirname(__DIR__);

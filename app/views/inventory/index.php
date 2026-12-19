@@ -1,4 +1,4 @@
-<?php /** @var array $rows @var int $page @var int $pages @var int $total @var string $term @var string $stock @var string $category @var array $summary @var array $categories */ ?>
+<?php ?>
 <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
   <div>
     <h1>Inventory</h1>
@@ -23,7 +23,6 @@
 
 <?php
 $stockLevels = ['in' => 'In stock', 'low' => 'Low or out of stock', 'out' => 'Out of stock', 'expiring' => 'Expired or expiring soon'];
-// The "Filters" toggle at phone width names what is narrowing the list.
 $activeFilters = [
     $term !== '' ? '“' . $term . '”' : null,
     $category !== '' ? ($categories[$category] ?? $category) : null,

@@ -1,8 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Module 7, integration: registration (Table 27), confirming and claiming accounts, the portal's own-data-only rule,
-// owner bookings and cancellations (Table 28), records and bills (Table 29), and My account.
 
 function m7_reg(array $over = []): array
 {
@@ -10,7 +8,6 @@ function m7_reg(array $over = []): array
         'contact_number' => '0917 555 0101', 'password' => 'kulot2026', 'password_confirm' => 'kulot2026'];
 }
 
-/** The link in the last email to $to. */
 function m7_link(string $to, string $path): string
 {
     $body = (string) q_value('SELECT message FROM email_logs WHERE recipient_email = ? ORDER BY email_log_id DESC LIMIT 1', [$to]);
@@ -55,7 +52,6 @@ test('register: an email already registered gets no second account, only a remin
     assert_true(password_verify(TEST_PASSWORD, (string) q_value('SELECT password FROM users WHERE user_id = ?', [$o['user_id']])), 'password unchanged');
     $mail = sink_messages();
     assert_contains('already have', $mail[0]['subject']);
-    // Staff accounts too: no owner account can take a staff member's email.
     make_user(ROLE_STAFF, ['email' => 'staff.x@example.test']);
     assert_same('exists', register_owner(m7_reg(['email' => 'staff.x@example.test']), '10.0.0.3'));
     assert_same('staff', q_value('SELECT role FROM users WHERE email = ?', ['staff.x@example.test']));

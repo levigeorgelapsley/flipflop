@@ -1,4 +1,4 @@
-<?php /** @var array $errors @var array $state */ ?>
+<?php ?>
 <h1>Create an account</h1>
 <?= form_alert($state) ?>
 <form method="post" action="<?= e(url('register')) ?>" data-validate>

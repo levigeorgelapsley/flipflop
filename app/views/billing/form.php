@@ -1,5 +1,4 @@
 <?php
-/** @var array $errors @var array $state @var ?array $appt @var array $owners @var array $catalogue @var array $catalogueData @var array $appointments @var string $presetOwner */
 $old = $GLOBALS['__old'] ?? [];
 if (isset($old['item_ref'])) {
     $rows = array_map(null, (array) $old['item_ref'], (array) ($old['item_qty'] ?? []));
@@ -21,7 +20,6 @@ foreach ($appointments[$ownerSel] ?? [] as $a) {
         $visitPet = (string) $a['pet'];
     }
 }
-// The pet: from the visit when one is chosen, otherwise optional from the owner's pets.
 $petsByOwner = $petsByOwner ?? [];
 $petOptions = [];
 foreach ($petsByOwner[$ownerSel] ?? [] as $p) {

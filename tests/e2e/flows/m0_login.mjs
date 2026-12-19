@@ -1,4 +1,3 @@
-// Module 0 end-to-end: login page, inline validation, wrong password, sign in, log out.
 import { expect, expectText } from '../expect.mjs';
 
 export default {
@@ -58,7 +57,6 @@ export default {
     await t.login(t.seed.vet.email);
     await b.viewport(390, 844);
     await b.goto(t.base + '/dashboard');
-    // Bootstrap offcanvas: hidden off screen and out of the tab order until opened.
     const waitFor = (cond) => b.eval(`new Promise((ok) => { let n = 0; const t = () => (${cond}) || n++ > 40 ? ok(!!(${cond})) : setTimeout(t, 25); t(); })`);
     expect(await b.eval(`getComputedStyle(document.querySelector('#sidebar')).visibility === 'hidden'`), 'menu hidden at first');
     await b.clickText('Menu');

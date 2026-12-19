@@ -1,6 +1,3 @@
--- Paws, Beaks & Hooves Veterinary Clinic
--- Based on the data dictionary in our manuscript (Tables 33-53).
--- login_attempts at the end is the only table not in the dictionary.
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
@@ -374,7 +371,6 @@ CREATE TABLE clinic_settings (
   UNIQUE KEY uq_settings_key (setting_key)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Not in the data dictionary: failed logins, for throttling (Risk table: "monitor login attempts").
 CREATE TABLE login_attempts (
   attempt_id   BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
   email        VARCHAR(100) NOT NULL,
@@ -385,7 +381,6 @@ CREATE TABLE login_attempts (
   KEY ix_login_ip (ip_address, attempted_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Not in the data dictionary: files listed under "Recently generated reports" (Figure 39, module 6).
 CREATE TABLE generated_reports (
   report_id    BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
   report_type  ENUM('medical-records','appointments','billing','inventory','all') NOT NULL,

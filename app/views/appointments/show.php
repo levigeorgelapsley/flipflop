@@ -1,4 +1,4 @@
-<?php /** @var array $appt @var array $user @var array $emails @var array $vets */
+<?php
 $a = $appt;
 $s = $a['status_name'];
 $next = APPT_TRANSITIONS[$s] ?? [];

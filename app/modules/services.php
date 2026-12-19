@@ -1,8 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Module 2: Records Management – Service Management (Table 15, Figure 60).
-// Each service can list the supplies it uses (service_items, Table 41); billing deducts them from stock.
 
 function service_rules(): array
 {
@@ -23,11 +21,6 @@ function resolve_service_category(string $name): int
     return $id ? (int) $id : insert('service_categories', ['category_name' => trim($name)]);
 }
 
-/**
- * Read the "required supplies" rows from the form: item_med[] and item_qty[].
- * Empty rows are ignored; the same item twice is merged into one error.
- * @return array<int,int> medication_id => quantity
- */
 function parse_service_items(array $input): array
 {
     $meds = (array) ($input['item_med'] ?? []);
@@ -111,7 +104,6 @@ function service_list(string $term = '', string $status = ''): array
     return search_rank($rows, $term, fn($r) => [$r['service_name'], $r['category_name'], (string) $r['description']], 5000);
 }
 
-/** Active services for booking and billing, grouped by category: [category => [id => "name · ₱price"]]. */
 function service_options(bool $withPrice = true): array
 {
     $out = [];

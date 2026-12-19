@@ -1,12 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/**
- * A tiny SMTP server for the automated tests only. It accepts every message on 127.0.0.1:2525
- * and writes it to tests/e2e/out/mail/<time>-<n>.eml. It never relays anything anywhere.
- *   php tests/tools/smtp_sink.php [port]
- * Send "REJECT" as the recipient's local part (reject@...) to get a 550 error, for failure tests.
- */
 
 $port = (int) ($argv[1] ?? 2525);
 $dir = dirname(__DIR__) . '/e2e/out/mail';

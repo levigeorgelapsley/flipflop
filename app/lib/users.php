@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/** A unique username made from the email address, e.g. ana.cruz, ana.cruz2. */
 function unique_username(string $email): string
 {
     $base = strtolower(preg_replace('/[^a-z0-9._]/i', '', strstr($email, '@', true) ?: $email) ?? 'user');

@@ -1,6 +1,3 @@
-// Client request (2026-12-15), end-to-end: a walk-in bill can name one of the owner's pets.
-// The pet list follows the owner; choosing a visit fixes the pet to the visit's; the pet shows on the bill and receipt.
-// Runs after m4_billing.mjs and uses its owner Nena and her dog Choco.
 import { expect, expectText } from '../expect.mjs';
 
 const one = (t, q, p = []) => t.sql(q, p)[0];

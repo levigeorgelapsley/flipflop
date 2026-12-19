@@ -1,15 +1,12 @@
 <?php
 declare(strict_types=1);
 
-// Module 6, integration: every report against MySQL, reconciled with the dashboard, billing and
-// inventory screens; the PDF and CSV files; the list of generated files; and the routes over HTTP.
 
 function m6_day(int $daysAgo): string
 {
     return date('Y-m-d', strtotime("-$daysAgo days"));
 }
 
-/** Remove the report files a test made, so storage/reports holds only real ones. */
 function m6_cleanup_files(): void
 {
     foreach (q_all('SELECT stored_name FROM generated_reports') as $g) {
@@ -43,7 +40,6 @@ function m6_record(array $pet, array $vet, string $date, string $type, string $s
         'record_type' => $type, 'diagnosis' => $diagnosis, 'status' => $status]);
 }
 
-/** A small clinic: two vets, staff, two owners with pets, a service, a stocked medicine. */
 function m6_world(): array
 {
     $staff = make_user(ROLE_STAFF);
@@ -138,7 +134,6 @@ test('appointment report: daily, monthly and summary views add up; no-show rate 
 
 // ---------------- Billing ----------------
 
-/** Six bills over three weeks with a discount, partial and full payments. */
 function m6_billing_world(): array
 {
     $w = m6_world();
@@ -331,7 +326,6 @@ test('HTTP: owners and clinic staff are refused every report page and file; logg
         $o->get($p);
         assert_eq(403, $o->status, "owner: $p");
     }
-    // the clinic's earnings are not for staff. Checked on the server, not only by hiding the menu link.
     $s = (new TestClient())->login($w['staff']['email']);
     foreach ($paths as $p) {
         $s->get($p);

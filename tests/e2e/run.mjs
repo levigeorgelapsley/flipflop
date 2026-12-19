@@ -1,7 +1,3 @@
-// End-to-end tests: real Chrome clicking through the app at http://localhost/paws-e2e.
-//   node tests/e2e/run.mjs            all flows
-//   node tests/e2e/run.mjs m2         only flows whose file name contains "m2"
-// Screenshots for the report go to docs/screenshots/ at 390 px (phone) and 1440 px (desktop).
 import { execFileSync, spawn } from 'node:child_process';
 import { readdirSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { createConnection } from 'node:net';
@@ -18,7 +14,6 @@ const flowDir = process.env.FLOWS || 'flows';
 // Fresh e2e database with the starting accounts the flows use.
 const seed = JSON.parse(execFileSync(PHP, [join(here, 'seed.php')], { encoding: 'utf8', env: { ...process.env, PAWS_ENV: 'e2e' } }));
 
-// The test SMTP sink catches the app's emails (tests/tools/smtp_sink.php); started here unless already running.
 const mailDir = join(here, 'out', 'mail');
 const portOpen = () => new Promise((res) => { const c = createConnection(2525, '127.0.0.1'); c.on('connect', () => { c.end(); res(true); }); c.on('error', () => res(false)); });
 let sink = null;
@@ -37,7 +32,6 @@ const ctx = {
   seed, browser, php: PHP, root,
   shots: process.env.SHOTS ? join(root, process.env.SHOTS) : join(root, 'docs', 'screenshots'),
   failShots: join(root, 'tests', 'e2e', 'out'),
-  /** Run PHP against the e2e database (to check what was saved). */
   sql(query, params = []) {
     const out = execFileSync(PHP, [join(here, 'sql.php'), query, JSON.stringify(params)], { encoding: 'utf8', env: { ...process.env, PAWS_ENV: 'e2e' } });
     return JSON.parse(out);
@@ -52,7 +46,6 @@ const ctx = {
     await browser.fill('#f-password', password);
     await browser.click('button[type="submit"]', { navigates: true });
   },
-  /** Emails the sink has received: [{to, subject, body}]. */
   mail() {
     if (!existsSync(mailDir)) return [];
     return readdirSync(mailDir).filter((f) => f.endsWith('.eml')).sort().map((f) => {
@@ -68,7 +61,6 @@ const ctx = {
     await browser.eval(`(() => { const f = document.querySelector('form[action$="/logout"]'); if (f) f.submit(); })()`);
     await new Promise((r) => setTimeout(r, 400));
   },
-  /** Full-page screenshots at phone and desktop width, checking for sideways scrolling at each. */
   async shoot(name, path = null, widths = [390, 1440]) {
     if (path) await browser.goto(this.base + path);
     for (const w of widths) {

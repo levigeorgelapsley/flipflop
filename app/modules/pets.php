@@ -2,7 +2,6 @@
 declare(strict_types=1);
 
 // Module 2: Records Management – Pet Records (Table 13, Figure 54).
-// Pets added by staff are verified at once; pets added by owners online stay unverified until staff check them.
 
 function pet_rules(bool $ownerChooses = true): array
 {
@@ -23,7 +22,6 @@ function pet_rules(bool $ownerChooses = true): array
     return $rules;
 }
 
-/** Find a breed for the animal type by name (any capitalisation), creating it the first time. */
 function resolve_breed(int $petTypeId, ?string $name): ?int
 {
     $name = trim((string) $name);
@@ -34,10 +32,6 @@ function resolve_breed(int $petTypeId, ?string $name): ?int
     return $id ? (int) $id : insert('breeds', ['pet_type_id' => $petTypeId, 'breed_name' => mb_convert_case($name, MB_CASE_TITLE)]);
 }
 
-/**
- * Create or update a pet. $actor is the signed-in user: staff create verified pets,
- * owners create unverified pets for themselves only.
- */
 function save_pet(array $input, array $actor, ?int $id = null, ?string $photo = null): int
 {
     $isOwner = $actor['role'] === ROLE_OWNER;
@@ -72,7 +66,6 @@ function save_pet(array $input, array $actor, ?int $id = null, ?string $photo = 
         return insert('pets', $data);
     }
     if ($isOwner) {
-        // Owners may edit only their own pets, and cannot change who owns them.
         unset($data['owner_id']);
         update('pets', $data, 'pet_id = ? AND owner_id = ?', [$id, $actor['user_id']]);
     } else {
@@ -131,7 +124,6 @@ function pet_type_options(): array
     return array_column(q_all('SELECT pet_type_id, type_name FROM pet_types ORDER BY type_name = \'Other\', type_name'), 'type_name', 'pet_type_id');
 }
 
-/** Breeds grouped by animal type, for the breed suggestions in the pet form. */
 function breeds_by_type(): array
 {
     $out = [];
@@ -156,7 +148,6 @@ function delete_pet(int $id): void
     q('DELETE FROM pets WHERE pet_id = ?', [$id]);
 }
 
-/** May this user see this pet (and its photo)? Staff: any pet. Owners: their own. */
 function can_view_pet(array $user, array $pet): bool
 {
     return in_array($user['role'], [ROLE_VET, ROLE_STAFF], true) || (int) $pet['owner_id'] === (int) $user['user_id'];

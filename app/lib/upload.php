@@ -3,10 +3,6 @@ declare(strict_types=1);
 
 const UPLOAD_MAX_BYTES = 2 * 1024 * 1024;
 
-/**
- * Save an uploaded photo outside the web root. Returns the stored file name, or null if none was sent.
- * Photos are served through a route that checks who is asking.
- */
 function save_photo(string $field, string $folder): ?string
 {
     $f = $_FILES[$field] ?? null;

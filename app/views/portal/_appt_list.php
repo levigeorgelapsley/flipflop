@@ -1,4 +1,4 @@
-<?php /** @var array $list @var bool $actions */ ?>
+<?php ?>
 <ul class="list list-group list-group-flush">
   <?php foreach ($list as $a): ?>
     <li class="list-group-item">

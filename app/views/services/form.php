@@ -1,9 +1,7 @@
 <?php
-/** @var ?array $service @var array $errors @var array $state @var array $categories @var array $medications */
 $s = $service ?? [];
 $v = fn($k) => $s[$k] ?? '';
 $action = $service ? url('services/' . $service['service_id'] . '/edit') : url('services/new');
-// Supplies rows: from the form after an error, otherwise from the saved service.
 if (isset($GLOBALS['__old']['item_med'])) {
     $rows = array_map(null, (array) $GLOBALS['__old']['item_med'], (array) ($GLOBALS['__old']['item_qty'] ?? []));
 } else {

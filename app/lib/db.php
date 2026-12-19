@@ -22,7 +22,6 @@ function db(): PDO
     return $pdo;
 }
 
-/** Run a prepared statement. Every query in the app goes through here or db()->prepare(). */
 function q(string $sql, array $params = []): PDOStatement
 {
     $stmt = db()->prepare($sql);
@@ -78,7 +77,6 @@ function update(string $table, array $data, string $where, array $whereParams): 
     return q(sprintf('UPDATE %s SET %s WHERE %s', $table, implode(', ', $sets), $where), [...array_values($data), ...$whereParams])->rowCount();
 }
 
-/** Run $fn inside one transaction; roll back on any exception. */
 function transaction(callable $fn): mixed
 {
     $pdo = db();

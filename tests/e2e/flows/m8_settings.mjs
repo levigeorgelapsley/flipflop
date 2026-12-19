@@ -1,5 +1,3 @@
-// Module 8 end-to-end: Settings for the veterinarian (users, clinic hours, notifications, email log),
-// My account for everyone on the clinic side, and staff kept out of the administrator's pages.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { deflateSync } from 'node:zlib';
@@ -9,7 +7,6 @@ const stamp = Date.now().toString(36);
 const newUser = { first: 'Nora', last: 'Diaz', email: `nora.${stamp}@example.test`, username: `nora.${stamp}`, password: 'clinic2026' };
 const primaries = (b) => b.eval(`[...document.querySelectorAll('.btn-primary')].filter(e => e.offsetParent !== null).length`);
 
-/** A small real PNG (solid teal), for the profile photo. */
 function tealPng(w = 64, h = 64) {
   const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
   const crc = (buf) => { let c = 0xffffffff; for (const x of buf) c = crcTable[(c ^ x) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
@@ -96,7 +93,6 @@ export default {
     const b = t.browser;
     await t.login(t.seed.vet.email);
     const [u] = t.sql('SELECT user_id FROM users WHERE email = ?', [newUser.email]);
-    // The staff member has worked (verified a pet's details), so removal is refused.
     t.sql("INSERT INTO pets (owner_id, pet_type_id, pet_name, gender, verification_status, verified_by) VALUES ((SELECT user_id FROM users WHERE email = ?), (SELECT MIN(pet_type_id) FROM pet_types), ?, 'unknown', 'verified', ?)", [t.seed.owner.email, `Ledger${stamp}`, u.user_id]);
     expect(Number(t.sql('SELECT COUNT(*) AS n FROM pets WHERE verified_by = ?', [u.user_id])[0].n) === 1, 'history in place');
     await b.goto(`${t.base}/settings/users/${u.user_id}/edit`);
@@ -154,8 +150,6 @@ export default {
       expectText(await b.bodyText(), 'Clinic settings saved');
       const rows = Object.fromEntries(t.sql("SELECT setting_key AS k, setting_value AS v FROM clinic_settings WHERE setting_key IN ('opening_time','closing_time','open_days','appointment_duration')").map((r) => [r.k, r.v]));
       expect(rows.opening_time === '09:00' && rows.closing_time === '12:00' && rows.open_days === '1,2,3,4,5' && rows.appointment_duration === '60', 'saved: ' + JSON.stringify(rows));
-      // The booking form no longer prints the hours under its title,
-      // so the saved hours are checked where they act: the free times it offers.
       await b.goto(`${t.base}/appointments/new`);
       const dayAhead = (n) => { const d = new Date(); do { d.setDate(d.getDate() + 1); } while (d.getDay() !== n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
       const slots = async (date) => JSON.parse(await b.eval(`fetch(${JSON.stringify(`${t.base}/appointments/slots?date=${date}`)}).then((r) => r.text())`));
@@ -180,7 +174,6 @@ export default {
     expect(!(await b.eval(`document.getElementById('sw-notify_billing').checked`)), 'shown off');
     await t.shoot('m8-notifications', '/settings/notifications');
     t.sql("UPDATE clinic_settings SET setting_value = '1' WHERE setting_key = 'notify_billing'");
-    // One email waiting in the log, then sent from the page (the test SMTP sink stands in for the clinic's server).
     t.sql("INSERT INTO email_logs (recipient_email, email_type, subject, message, status, error_message) VALUES ('waiting@example.test', 'appointment_reminder', 'Reminder: Choco', 'Hello', 'queued', 'Waiting')");
     t.clearMail();
     await b.goto(`${t.base}/settings/email?status=queued`);

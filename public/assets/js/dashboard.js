@@ -1,4 +1,3 @@
-/* Dashboard: refresh the figures every minute while the page is open (Table 12: real-time updates). */
 (function () {
   'use strict';
   var box = document.querySelector('[data-live-metrics]');
@@ -20,7 +19,7 @@
           });
         });
       })
-      .catch(function () { /* keep the figures already shown; the next page load will sign in again */ });
+      .catch(function () {});
   }
 
   setInterval(refresh, 60000);

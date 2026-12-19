@@ -3,12 +3,10 @@ declare(strict_types=1);
 
 const TEST_PASSWORD = 'Testing123';   // test databases only
 
-/** Empty every table in the current test database and reload the reference data. */
 function reset_test_db(?string $dbName = null): void
 {
     with_db($dbName ?? 'paws_test', function () {
         $pdo = db();
-        // Report files belong to their rows: remove them too, so storage/reports holds no test leftovers.
         if ($pdo->query("SHOW TABLES LIKE 'generated_reports'")->fetchColumn()) {
             foreach ($pdo->query('SELECT stored_name FROM generated_reports')->fetchAll(PDO::FETCH_COLUMN) as $name) {
                 @unlink(storage_dir('reports') . '/' . basename((string) $name));
@@ -24,7 +22,6 @@ function reset_test_db(?string $dbName = null): void
     settings_all(true);
 }
 
-/** Run $fn with db() pointed at another database, then switch back. */
 function with_db(string $name, callable $fn): mixed
 {
     $prevPdo = $GLOBALS['__pdo'] ?? null;
@@ -112,7 +109,6 @@ function make_med_category(string $name = 'Vaccines'): int
         ?: insert('medication_categories', ['category_name' => $name]));
 }
 
-/** A medication with one stock batch. */
 function make_medication(array $over = [], int $stock = 20, ?string $expiry = null, int $reorder = 5): array
 {
     static $n = 0;
@@ -158,13 +154,11 @@ function make_appointment(array $pet, array $over = []): array
     return $data;
 }
 
-/** Log a user in for in-process tests (sets the session the way login does). */
 function act_as(array $user): void
 {
     $_SESSION['uid'] = (int) $user['user_id'];
 }
 
-/** How many SQL statements $fn prepares, counted by the database itself. */
 function count_queries(callable $fn): int
 {
     $n = fn() => (int) q_row("SHOW SESSION STATUS LIKE 'Com_stmt_prepare'")['Value'];
@@ -173,8 +167,6 @@ function count_queries(callable $fn): int
     return $n() - $before - 1; // less the closing count itself
 }
 
-/** Tomorrow, or the first day after it that the clinic is open: tests that confirm or move a visit
- *  must not land on a closed Sunday (they did, on Saturdays, before 2026-12-19). */
 function next_open_day_for_tests(): string
 {
     $d = strtotime('+1 day');

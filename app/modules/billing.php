@@ -1,10 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Module 4: Billing Management (Tables 20–22; Figures 4, 23, 24, 36, 48 and 58). Cash only.
-// A bill, its items, any cash received at once, and the stock it uses are written in ONE transaction:
 // if any part fails (for example, not enough stock) nothing is saved.
-// Stock: each medication item, plus the supplies linked to each billed service (service_items), is taken
 // from the batch that expires first; expired batches are never used.
 
 const PAYMENT_STATUS_LABELS = ['unpaid' => 'Unpaid', 'partially_paid' => 'Partially paid', 'paid' => 'Paid'];
@@ -14,19 +11,12 @@ function invoice_code(int $billId): string
     return code('INV', $billId);
 }
 
-/** The bill for an appointment, if one exists (also tells other screens billing is available). */
 function bill_for_appointment(int $appointmentId): ?int
 {
     $id = q_value('SELECT bill_id FROM bills WHERE appointment_id = ?', [$appointmentId]);
     return $id ? (int) $id : null;
 }
 
-/**
- * Bill rows from item_ref[] ("service:ID" or "medication:ID") and item_qty[].
- * Prices are read from the catalogue now, so the bill keeps the price charged even if it changes later.
- * $charged (when editing a bill): the items already on it, "type:id" => unit price charged. They keep that
- * price, even if the catalogue price has changed or the item is no longer offered.
- */
 function parse_bill_items(array $input, array $charged = []): array
 {
     $refs = (array) ($input['item_ref'] ?? []);
@@ -79,7 +69,6 @@ function parse_bill_items(array $input, array $charged = []): array
     return array_values($items);
 }
 
-/** Exact money arithmetic in centavos (no floating-point rounding). */
 function to_cents(string|int|float $amount): int
 {
     return (int) round(((float) $amount) * 100);
@@ -95,7 +84,6 @@ function money_mul(string $price, int $qty): string
     return from_cents(to_cents($price) * $qty);
 }
 
-/** Units of each medication this bill uses: billed medications plus each billed service's supplies. */
 function bill_stock_needs(array $items): array
 {
     $needs = [];
@@ -111,10 +99,6 @@ function bill_stock_needs(array $items): array
     return $needs;
 }
 
-/**
- * Take $qty units of a medication from its usable batches, earliest expiry first, logging each batch change.
- * Must run inside a transaction; locks the batches. Throws UserError naming the shortfall.
- */
 function deduct_stock(int $medicationId, int $qty, int $userId, string $type, string $reason): void
 {
     $batches = lock_usable_stock($medicationId, $qty);
@@ -133,7 +117,6 @@ function deduct_stock(int $medicationId, int $qty, int $userId, string $type, st
     }
 }
 
-/** Lock a medication's usable batches (earliest expiry first) and make sure $qty units are there. */
 function lock_usable_stock(int $medicationId, int $qty): array
 {
     $batches = q_all('SELECT inventory_id, stock_quantity FROM inventory
@@ -169,7 +152,6 @@ function bill_rules(): array
     ];
 }
 
-/** Create a bill (and optionally record cash received now). Returns the bill id. */
 function create_bill(array $input, array $actor): int
 {
     $errors = [];
@@ -223,7 +205,6 @@ function create_bill(array $input, array $actor): int
     }
 
     $billId = transaction(function () use ($v, $items, $subtotal, $discount, $total, $cash, $apptId, $petId, $actor) {
-        // Check (and lock) the stock first, so a refused bill does not use up an invoice number.
         $needs = bill_stock_needs($items);
         try {
             foreach ($needs as $medId => $qty) {
@@ -265,13 +246,6 @@ function create_bill(array $input, array $actor): int
     return $billId;
 }
 
-/**
- * marking an appointment completed creates its bill automatically,
- * filled from the visit (its owner, pet and booked services, one of each), dated today, no discount, no cash yet.
- * Goes through create_bill(), so every billing and stock rule still applies.
- * Returns [bill id, null] on success, or [null, reason] when the bill could not be made; the visit stays completed
- * either way and the bill can then be made by hand from the appointment.
- */
 function auto_bill_appointment(int $appointmentId, array $actor): array
 {
     if ($existing = bill_for_appointment($appointmentId)) {
@@ -294,18 +268,11 @@ function auto_bill_appointment(int $appointmentId, array $actor): array
     }
 }
 
-/**
- * the items of a bill stay editable until it is fully paid, so medicine
- * given during a visit, or a discount, can go on the visit's own bill (auto-created ones included). A partial
- * payment does not lock them, but an edit cannot bring the total below what has been paid.
- * Once the bill is fully paid the items are locked; only the due date and notes can change.
- */
 function bill_items_editable(array $bill): bool
 {
     return $bill['payment_status'] !== 'paid';
 }
 
-/** Refuses a new total below the cash already received on the bill. */
 function check_total_covers_paid(int $total, int $paid): void
 {
     if ($total < $paid) {
@@ -314,7 +281,6 @@ function check_total_covers_paid(int $total, int $paid): void
     }
 }
 
-/** A bill's current items in the shape parse_bill_items() returns. */
 function bill_current_items(int $billId): array
 {
     return array_map(fn($r) => [
@@ -323,18 +289,12 @@ function bill_current_items(int $billId): array
     ], q_all('SELECT * FROM bill_items WHERE bill_id = ? ORDER BY item_id', [$billId]));
 }
 
-/** Stock log reasons that belong to one bill: what it took and what was returned when it was edited. */
 function bill_stock_reasons(int $billId): array
 {
     $code = invoice_code($billId);
     return ["Billed on $code", "Billed on $code (bill edited)", "Returned from $code (bill edited)"];
 }
 
-/**
- * Put $qty units of a medication back into the batches this bill took them from, latest expiry first
- * (the reverse of how they were taken). Logged as a positive "billing" change, so the inventory report's
- * "used for bills" figure stays the net amount. Inside a transaction.
- */
 function return_bill_stock(int $billId, int $medicationId, int $qty, int $userId): void
 {
     $reasons = bill_stock_reasons($billId);
@@ -358,11 +318,6 @@ function return_bill_stock(int $billId, int $medicationId, int $qty, int $userId
     }
 }
 
-/**
- * Change a bill that is not fully paid: its items, discount, due date and notes, in ONE transaction with the stock.
- * Units added are taken earliest expiry first (expired stock never used); units removed go back.
- * Not enough stock refuses the whole change and nothing is saved.
- */
 function update_bill(int $billId, array $input, array $actor): void
 {
     $bill = find_bill($billId);
@@ -463,7 +418,6 @@ function update_bill(int $billId, array $input, array $actor): void
     }
 }
 
-/** Insert a payment row with the next receipt number and update the bill's status. Inside a transaction. */
 function insert_payment(int $billId, int $cents, string $date, int $userId, ?string $notes): int
 {
     $id = insert('payment_transactions', [
@@ -477,7 +431,6 @@ function insert_payment(int $billId, int $cents, string $date, int $userId, ?str
     return $id;
 }
 
-/** Record a cash payment against a bill (Table 21). Returns the payment id. */
 function record_payment(int $billId, array $input, array $actor): int
 {
     $v = validate($input, [
@@ -528,7 +481,6 @@ function find_bill(int $id): array
     return $b;
 }
 
-/** Bills for the list (Table 22). $status: unpaid, partially_paid, paid, outstanding, overdue. */
 function bill_list(string $from, string $to, string $status = '', ?int $ownerId = null, string $term = ''): array
 {
     $where = ['b.billing_date BETWEEN ? AND ?'];
@@ -561,7 +513,6 @@ function bill_list(string $from, string $to, string $status = '', ?int $ownerId 
     return $rows;
 }
 
-/** Billing page summary (Figure 36): what is still owed, and the period's billed and collected totals. Collections are cash received in the period. */
 function billing_summary(string $from, string $to): array
 {
     return [
@@ -573,10 +524,6 @@ function billing_summary(string $from, string $to): array
     ];
 }
 
-/**
- * Accounts receivable by age (Table 22 "aging of accounts"): what is still owed, grouped by days past due.
- * Bills without a due date count from the invoice date.
- */
 function receivables_aging(): array
 {
     $buckets = ['Not yet due' => 0, '1–30 days' => 0, '31–60 days' => 0, '61–90 days' => 0, 'Over 90 days' => 0];
@@ -596,7 +543,6 @@ function receivables_aging(): array
     return $out;
 }
 
-/** Email a billing statement or a payment receipt to the owner (Figure 23). */
 function notify_bill(int $billId, string $kind, ?int $paymentId = null): ?int
 {
     if (setting('notify_billing', '1') !== '1') {   // Settings › Notifications: bills and receipts
@@ -620,7 +566,6 @@ function notify_bill(int $billId, string $kind, ?int $paymentId = null): ?int
     return send_email('payment_receipt', (int) $b['owner_id'], $b['email'], $subject, email_body($b['first_name'], $paras), $paymentId);
 }
 
-/** Choices for the bill form: services and stocked items with price and usable stock. */
 function billable_catalogue(): array
 {
     $out = ['Services' => [], 'Medications and supplies' => []];
@@ -636,7 +581,6 @@ function billable_catalogue(): array
     return [$out, $data];
 }
 
-/** Completed appointments without a bill, per owner, for the bill form. */
 function unbilled_appointments(): array
 {
     $out = [];
@@ -649,11 +593,7 @@ function unbilled_appointments(): array
     return $out;
 }
 
-// ---------------- Bill PDFs: the invoice and receipt as files ----------------
-// The same content as the print view, as a downloaded file. Drawn with the same PDF
-// writer as the reports, in the same plain style: portrait A4, black and white, clinic header, page numbers.
 
-/** @return array{0: Pdf, 1: Closure} the document and a function that starts a page and returns its first y */
 function bill_pdf_start(string $docTitle, string $heading, array $metaLines): array
 {
     $pdf = new Pdf('P');
@@ -696,7 +636,6 @@ function bill_pdf_finish(Pdf $pdf, string $docTitle): string
     return $pdf->output();
 }
 
-/** Label-and-value rows (Billed to, Pet, ...). Returns the new y. */
 function bill_pdf_details(Pdf $pdf, float $y, array $rows): float
 {
     $m = 48;
@@ -737,7 +676,6 @@ function bill_invoice_pdf(array $b): string
     ]);
     $y += 8;
 
-    // Items: a ruled heading, a hairline under each row, the heading repeated on a new page.
     $cols = [['Description', 0.52, 'L'], ['Qty', 0.16, 'R'], ['Unit price', 0.16, 'R'], ['Amount', 0.16, 'R']];
     $rowH = 16;
     $cell = function (array $texts, bool $bold) use ($pdf, $cols, $m, $innerW, &$y) {
@@ -815,7 +753,6 @@ function bill_invoice_pdf(array $b): string
     return bill_pdf_finish($pdf, $docTitle);
 }
 
-/** @param array $p a payment_transactions row with staff_first_name and staff_last_name */
 function bill_receipt_pdf(array $p, array $b): string
 {
     $docTitle = 'Receipt ' . $p['receipt_number'];
@@ -835,7 +772,6 @@ function bill_receipt_pdf(array $p, array $b): string
     return bill_pdf_finish($pdf, $docTitle);
 }
 
-/** The payment row the receipt page and its PDF show; 404 when missing or another owner's. */
 function receipt_for(int $transactionId, array $user): array
 {
     $p = q_row('SELECT pt.*, u.first_name AS staff_first_name, u.last_name AS staff_last_name FROM payment_transactions pt JOIN users u ON u.user_id = pt.processed_by WHERE pt.transaction_id = ?', [$transactionId]);
@@ -858,7 +794,6 @@ route('GET', '/billing', function () {
     $status = query_param('status');
     $ownerId = (int) query_param('owner_id') ?: null;
     $term = query_param('q');
-    // Outstanding and overdue lists look at every unpaid bill, whatever its date.
     $rows = bill_list(in_array($status, ['outstanding', 'overdue', 'unpaid', 'partially_paid'], true) && !isset($_GET['from']) ? '2000-01-01' : $from, $to, $status, $ownerId, $term);
     [$rows, $page, $pages, $total] = paginate($rows);
     return render('billing/index', compact('rows', 'page', 'pages', 'total', 'from', 'to', 'status', 'ownerId', 'term') + [
@@ -920,8 +855,6 @@ route('POST', '/billing/{id}/payments', function ($id) {
     }
 });
 
-/** Catalogue for editing a bill: items already on it keep the price charged and stay listed even if retired;
- *  a medication's stock counts the units this bill already holds. */
 function bill_edit_catalogue(array $bill): array
 {
     [$catalogue, $data] = billable_catalogue();
@@ -995,7 +928,6 @@ route('GET', '/billing/receipts/{id}/pdf', function ($id) {
     send_download(bill_receipt_pdf($p, $bill), 'application/pdf', 'receipt-' . $p['receipt_number'] . '.pdf');
 });
 
-// Staff open any bill's PDF; an owner only their own (the same 404 as the portal for anyone else's).
 route('GET', '/billing/{id}/pdf', function ($id) {
     $user = require_login();
     $owner = q_value('SELECT owner_id FROM bills WHERE bill_id = ?', [(int) $id]);

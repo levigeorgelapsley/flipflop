@@ -1,4 +1,4 @@
-<?php /** @var array $errors @var array $state */ ?>
+<?php ?>
 <h1>Log in</h1>
 <?= form_alert($state) ?>
 <form method="post" action="<?= e(url('login')) ?>" data-validate>

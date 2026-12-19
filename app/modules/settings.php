@@ -1,10 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Module 8: Settings (Tables 30–31, Figures 40 and 51; Table 53 for clinic_settings).
-// User management, clinic information and hours, notification switches and the email log are for the
-// veterinarian (administrator) only. "My account" is open to every clinic user.
-// SMTP host, user and password are never stored here: they live only in config/config.php.
 
 const SETTINGS_TABS = [
     'users' => ['Users', 'users'],
@@ -16,7 +12,6 @@ const SETTINGS_TABS = [
 const SLOT_LENGTHS = [15, 20, 30, 45, 60];
 const WEEKDAYS = [1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday'];
 
-/** What each clinic role may do, shown beside the user list (Table 30: "show assigned roles and permissions"). */
 const ROLE_PERMISSIONS = [
     ROLE_VET => ['Everything clinic staff can do', 'Reports and the clinic totals: earnings and amounts owed', 'Medical records: write diagnoses, treatments and prescriptions', 'Settings: users, clinic hours, notifications and the email log', 'Low stock alerts by email'],
     ROLE_STAFF => ['Appointments: add, confirm, reschedule, cancel', 'Pets and owners: add, edit, verify pets added online', 'Billing and payments, inventory (no clinic totals or reports)', 'Medical records: read only'],
@@ -37,7 +32,6 @@ function clinic_users(string $term = '', string $role = '', string $status = '')
         $params[] = $status;
     }
     if (($term = trim($term)) !== '') {
-        // Forgiving search: any word may match any of the name, username or email.
         foreach (preg_split('/\s+/', $term) as $w) {
             $where[] = '(first_name LIKE ? OR last_name LIKE ? OR username LIKE ? OR email LIKE ?)';
             array_push($params, "%$w%", "%$w%", "%$w%", "%$w%");
@@ -69,7 +63,6 @@ function clinic_user_rules(): array
     ];
 }
 
-/** Field errors for a username: 3–50 letters, digits, dots, dashes or underscores, not taken. */
 function username_errors(string $username, int $exceptId): array
 {
     if ($username === '') {
@@ -84,13 +77,11 @@ function username_errors(string $username, int $exceptId): array
     return [];
 }
 
-/** Other active veterinarians besides $id: the clinic must always keep one administrator. */
 function other_active_vets(int $id): int
 {
     return (int) q_value("SELECT COUNT(*) FROM users WHERE role = 'veterinarian' AND status = 'active' AND user_id <> ?", [$id]);
 }
 
-/** Create or update a veterinarian or staff account. Returns the user id. */
 function save_clinic_user(array $input, array $admin, ?int $id = null): int
 {
     $existing = $id ? find_clinic_user($id) : null;
@@ -138,7 +129,6 @@ function save_clinic_user(array $input, array $admin, ?int $id = null): int
     return $id;
 }
 
-/** Remove an account with no history. Accounts that made records are turned off instead, to keep the records' authors. */
 function delete_clinic_user(int $id, array $admin): void
 {
     $u = find_clinic_user($id);
@@ -163,7 +153,6 @@ function delete_clinic_user(int $id, array $admin): void
 
 // ---------------- System preferences (Table 31) ----------------
 
-/** Validate and save the clinic information, hours and visit length. Returns a note on bookings now outside the hours. */
 function save_clinic_settings(array $input): string
 {
     $errors = [];
@@ -228,7 +217,6 @@ function save_clinic_settings(array $input): string
     return $outside ? sprintf(' %d upcoming appointment%s now fall%s outside the opening hours. They were kept; check them on the schedule.', $outside, $outside === 1 ? '' : 's', $outside === 1 ? 's' : '') : '';
 }
 
-/** Upcoming pending or confirmed appointments on a closed day or outside the opening hours. */
 function appointments_outside_hours(): int
 {
     $h = clinic_hours();
@@ -269,7 +257,6 @@ function save_notification_settings(array $input): void
     });
 }
 
-/** Outgoing email status from config/config.php, without the username or password. */
 function mail_status(): array
 {
     $c = config('mail') ?? [];
@@ -394,7 +381,6 @@ route('POST', '/settings/email/send', function () {
 route('GET', '/settings/profile', fn() => profile_page(require_staff(), 'settings/profile'));
 route('POST', '/settings/profile', fn() => profile_page(require_staff(), 'settings/profile'));
 
-/** A clinic user's profile photo: visible to clinic staff only. */
 route('GET', '/users/{id}/photo', function ($id) {
     require_staff();
     $u = q_row("SELECT photo FROM users WHERE user_id = ? AND role IN ('veterinarian','staff')", [(int) $id]);

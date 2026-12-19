@@ -55,7 +55,6 @@ function assert_not_contains(string $needle, string $haystack, string $what = 't
     }
 }
 
-/** Expect $fn to throw. Optionally check the field that the UserError names. */
 function assert_throws(string $class, callable $fn, ?string $field = null, ?string $messagePart = null): Throwable
 {
     try {
@@ -86,7 +85,6 @@ function show(mixed $v): string
     return is_string($v) ? '"' . $v . '"' : json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 }
 
-/** Runs $fn with PHP's error_log pointed at a temporary file; returns what was logged. */
 function capture_error_log(callable $fn): string
 {
     $file = tempnam(sys_get_temp_dir(), 'paws-log');

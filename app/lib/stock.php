@@ -1,17 +1,9 @@
 <?php
 declare(strict_types=1);
 
-/*
- * Stock and money figures shared by the dashboard, billing, inventory and reports,
- * so every screen counts the same way.
- *
- * Usable stock = units in batches that have not expired.
- * An item is low when usable stock is at or below its reorder level, and out of stock at 0.
- */
 
 const EXPIRY_WARNING_DAYS = 30;
 
-/** One row per medication/supply with usable stock, reorder level, stock value and status. */
 function stock_levels(?int $medicationId = null): array
 {
     $sql = "SELECT m.medication_id, m.medication_name, m.unit_of_measure, m.unit_price, m.status,
@@ -50,7 +42,6 @@ function low_stock_items(): array
     return array_values(array_filter(stock_levels(), fn($r) => $r['stock_status'] !== 'in stock'));
 }
 
-/** Batches with stock that expire within the warning window (or already expired). */
 function expiring_batches(int $days = EXPIRY_WARNING_DAYS): array
 {
     return q_all("SELECT i.inventory_id, i.batch_number, i.stock_quantity, i.expiry_date, m.medication_id, m.medication_name, m.unit_of_measure
@@ -60,7 +51,6 @@ function expiring_batches(int $days = EXPIRY_WARNING_DAYS): array
                   ORDER BY i.expiry_date, m.medication_name", [$days]);
 }
 
-/** Amount still owed on each bill = total - payments. */
 function bill_balance_sql(): string
 {
     return '(b.total_amount - COALESCE((SELECT SUM(p.amount_paid) FROM payment_transactions p WHERE p.bill_id = b.bill_id), 0))';

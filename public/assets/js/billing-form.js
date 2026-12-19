@@ -1,5 +1,3 @@
-/* Bill form (new bill and editing an unpaid one): line amounts, subtotal, discount, total and balance shown
-   before saving, a stock check per row, and visits that follow the chosen owner. The server repeats every check. */
 (function () {
   'use strict';
   var form = document.querySelector('form[data-bill]');
@@ -29,7 +27,6 @@
       row.querySelector('[data-line]').textContent = peso(line);
       if (info && info.stock !== undefined) needs[ref] = (needs[ref] || 0) + qty;
     });
-    // Stock note on each medication row (services' supplies are checked by the server).
     form.querySelectorAll('[data-item-row]').forEach(function (row) {
       var ref = row.querySelector('[data-ref]').value;
       var note = row.querySelector('[data-note]');
@@ -69,7 +66,6 @@
     form.querySelector('[data-total]').textContent = peso(total);
     var balance = form.querySelector('[data-balance]');
     if (balance) balance.textContent = peso(Math.max(0, total - paid));
-    // Editing a part-paid bill: the total cannot go below what has been paid.
     var itemsErr = document.getElementById('items-error');
     if (!cash && paid > 0 && itemsErr) {
       var msg = peso(paid) + ' has already been paid on this bill, so its total cannot go below ' + peso(paid) + '.';
@@ -96,7 +92,6 @@
     fillPets();
   }
 
-  /* The pet list follows the owner. With a visit chosen, the pet is the visit's and cannot be changed. */
   function fillPets() {
     if (!pet) return;
     var keep = pet.value;

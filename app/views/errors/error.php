@@ -1,4 +1,4 @@
-<?php /** @var int $status @var string $title @var string $message */ ?>
+<?php ?>
 <div class="empty text-center py-5">
   <h1><?= e($title) ?></h1>
   <p><?= e($message ?: 'Something went wrong.') ?></p>

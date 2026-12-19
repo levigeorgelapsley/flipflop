@@ -1,9 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Module 3, integration: booking rules, double-booking prevention, the status workflow, emails and reminders.
 
-/** The first day the clinic is open, at least $ahead days from today. */
 function open_day(int $ahead = 1): string
 {
     $open = array_map('intval', explode(',', setting('open_days', '1,2,3,4,5,6')));
@@ -19,7 +17,6 @@ function next_sunday(): string
     return date('Y-m-d', strtotime('next sunday'));
 }
 
-/** Staff member, vet, owner, pet and a 60-minute service, ready to book. */
 function m3_world(): array
 {
     $staff = make_user(ROLE_STAFF);

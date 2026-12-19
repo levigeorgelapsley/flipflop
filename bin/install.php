@@ -1,16 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Local setup for XAMPP. Creates config/config.php (once), the databases and the app's database user,
- * and loads the schema and reference data.
- *
- *   php bin/install.php                 set up the paws database (keeps existing data, applies database/upgrade.sql)
- *   php bin/install.php --fresh=paws_test   drop and rebuild one database (used by the tests)
- *
- * Connects as the local MySQL root user (XAMPP default: no password). Override with
- * MYSQL_ROOT_USER / MYSQL_ROOT_PASS environment variables.
- */
 
 const ROOT = __DIR__ . '/..';
 $configFile = ROOT . '/config/config.php';
@@ -43,7 +33,6 @@ foreach ($databases as $name) {
     }
 }
 
-// The app user may only use the paws databases, and only from this machine.
 $user = $db['user'];
 $pass = $db['pass'];
 foreach (['localhost', '127.0.0.1'] as $host) {
@@ -71,8 +60,6 @@ foreach ($databases as $name) {
         echo "Database $name already exists; its data was kept and database/upgrade.sql was applied.\n";
     }
     if (!$fresh) {
-        // The clinic's own details, hours and services. Test databases keep the plain reference data.
-        // Safe to run again: nothing the clinic has already changed is overwritten.
         $root->exec(file_get_contents(ROOT . '/database/clinic.sql'));
         echo "Clinic details, hours and services from database/clinic.sql applied where not already set.\n";
     }

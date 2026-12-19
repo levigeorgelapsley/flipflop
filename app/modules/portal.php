@@ -1,16 +1,9 @@
 <?php
 declare(strict_types=1);
 
-// Module 7: Customer Portal (Tables 27–29; Figure 16 "Customer's Portal").
-// Pet owners register, confirm their email, add their own pets (verified by staff at the visit),
-// request appointments, cancel them, view their pets' records read-only, and see their bills.
 //
-// Registration never says whether an email is already on file: the reply on screen is the same,
-// and the email itself tells the owner what to do next. An owner the clinic added earlier (no
-// password yet) claims that record through a set-up link sent to their email, so nobody can take
 // over someone else's record by typing their address.
 
-// Sign-ups share login_attempts with the marker email 'register' (not a valid address), which the login limit ignores.
 const REGISTER_MAX_PER_IP = 10;   // per LOGIN_WINDOW_MINUTES
 const VERIFY_LINK_HOURS = 48;
 
@@ -29,7 +22,6 @@ function register_rules(): array
     ];
 }
 
-/** Check a new password and its confirmation. Returns field errors. */
 function new_password_errors(array $input, string $field = 'password'): array
 {
     $pw = (string) ($input[$field] ?? '');
@@ -45,11 +37,6 @@ function new_password_errors(array $input, string $field = 'password'): array
     return $errors;
 }
 
-/**
- * Register a pet owner (Table 27). Returns what happened, for tests and logs:
- * 'created' (new pending account), 'claim' (clinic record, set-up link sent), 'resent' (still pending),
- * or 'exists' (already registered: a reminder email). The screen shows the same message for all four.
- */
 function register_owner(array $input, ?string $ip = null): string
 {
     $ip ??= client_ip();
@@ -122,7 +109,6 @@ function send_welcome_email(array $user): int
     ]), (int) $user['user_id']);
 }
 
-/** Confirm a new account from its email link. Returns the user, or null for a bad or used link. */
 function confirm_email(string $token): ?array
 {
     $user = read_link_token('verify', $token);
@@ -134,7 +120,6 @@ function confirm_email(string $token): ?array
     return $user;
 }
 
-/** Staff turn on an owner's account by hand (for when the email cannot reach them). */
 function activate_owner_account(int $ownerId): void
 {
     $n = update('users', ['status' => 'active'], "user_id = ? AND role = 'owner' AND status = 'pending'", [$ownerId]);
@@ -143,7 +128,6 @@ function activate_owner_account(int $ownerId): void
     }
 }
 
-/** Account state for the staff owner page. */
 function owner_account_state(array $owner): string
 {
     if ($owner['password'] === null) {
@@ -160,7 +144,6 @@ function portal_pets(int $ownerId): array
                   LEFT JOIN breeds b ON b.breed_id = p.breed_id WHERE p.owner_id = ? ORDER BY p.pet_name', [$ownerId]);
 }
 
-/** One of the owner's own pets, or 404 (never reveals other owners' pets). */
 function portal_pet(array $owner, int $petId): array
 {
     $pet = q_row('SELECT pet_id, owner_id FROM pets WHERE pet_id = ?', [$petId]);
@@ -206,13 +189,11 @@ function portal_bills(int $ownerId): array
     return $rows;
 }
 
-/** Vaccinations on file, newest first (Table 29 "vaccination records"). */
 function vaccination_history(array $records): array
 {
     return array_values(array_filter($records, fn($r) => $r['record_type'] === 'vaccination'));
 }
 
-// ---------------- Routes: registration and links (public) ----------------
 
 $registerPage = function () {
     if ($u = current_user()) {
@@ -406,7 +387,6 @@ route('GET', '/portal/bills/{id}', function ($id) {
     return render('portal/bill', ['title' => 'Bill ' . invoice_code((int) $id), 'b' => $bill]);
 });
 
-// ---------------- My account (owners here; staff reuse it in Settings) ----------------
 
 function profile_rules(array $user): array
 {
@@ -421,7 +401,6 @@ function profile_rules(array $user): array
     return $rules;
 }
 
-/** Check one's own details. Clinic users also have a username (Figure 51). Returns the clean data or throws. */
 function check_profile(array $user, array $input): array
 {
     $errors = [];
@@ -442,7 +421,6 @@ function check_profile(array $user, array $input): array
     return $data;
 }
 
-/** Save one's own details; clinic users may also set a profile photo (a stored file name from save_photo). */
 function update_profile(array $user, array $input, ?string $photo = null): void
 {
     $data = check_profile($user, $input);
@@ -452,7 +430,6 @@ function update_profile(array $user, array $input, ?string $photo = null): void
     update('users', $data, 'user_id = ?', [$user['user_id']]);
 }
 
-/** Change one's own password: the current one is needed, so an unattended session cannot be taken over. */
 function change_own_password(array $user, array $input): void
 {
     $row = q_row('SELECT password FROM users WHERE user_id = ?', [$user['user_id']]);
@@ -473,7 +450,6 @@ function change_own_password(array $user, array $input): void
     }
 }
 
-/** The "My account" page, shared by the portal and Settings. $path is where the page lives. */
 function profile_page(array $user, string $path, string $layout = 'layout'): string
 {
     $full = q_row('SELECT * FROM users WHERE user_id = ?', [$user['user_id']]);

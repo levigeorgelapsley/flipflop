@@ -1,4 +1,4 @@
-<?php /** @var array $pet @var array $history @var array $vaccinations @var array $upcoming */ ?>
+<?php ?>
 <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
   <div>
     <?= back_link('portal/pets', 'My pets') ?>

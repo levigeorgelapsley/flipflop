@@ -1,7 +1,3 @@
--- Paws, Beaks & Hooves' own details, hours and services.
--- bin/install.php applies this to the clinic database after creating or upgrading it. Safe to run more than once:
--- it fills in what is missing or still at the install default, and never overwrites what the clinic has changed.
--- Test databases do not load it; they keep the plain reference data.
 SET NAMES utf8mb4;
 
 -- Address and phone: only where still the install default.
@@ -10,16 +6,11 @@ UPDATE clinic_settings SET setting_value = 'Door 4 SG Bldg, NLSA Rd, San Isidro,
 UPDATE clinic_settings SET setting_value = '09064747757'
  WHERE setting_key = 'clinic_contact_number' AND setting_value = '';
 
--- Hours: Mon–Fri 9 AM–6 PM (the usual hours), Sat 8 AM–7 PM (its own hours), Sunday closed (open_days stays 1–6).
--- hours_N overrides the usual hours on one day (1 = Monday);
--- a day without it uses opening_time and closing_time. Not overwritten once set.
 INSERT IGNORE INTO clinic_settings (setting_key, setting_value) VALUES
  ('hours_6', '08:00-19:00');
 UPDATE clinic_settings SET setting_value = '09:00' WHERE setting_key = 'opening_time' AND setting_value = '08:00';
 UPDATE clinic_settings SET setting_value = '18:00' WHERE setting_key = 'closing_time' AND setting_value = '17:00';
 
--- Services from the clinic's flyer. Prices are placeholders for now;
--- they are edited under Services as before. Wellness products and pet foods are items, not services.
 INSERT IGNORE INTO service_categories (category_name, description) VALUES
  ('Laboratory',          'Blood work and quick tests'),
  ('Preventive care',     'Check-ups, vaccines, deworming and diet advice'),
@@ -48,12 +39,8 @@ FROM (
  UNION ALL SELECT 'Certificates',       'Veterinary Certificate Issuance',                         300.00, 30,  'active'
 ) s JOIN service_categories c ON c.category_name = s.cat;
 
--- The two sample services from the preview data are not on the clinic's list. They stay on old bills and visits,
--- but are no longer offered.
 UPDATE services SET status = 'inactive' WHERE service_name IN ('Wellness check-up', 'Vaccine visit');
 
--- Wellness products and pet foods are sold as items (Medications, then billed), not as services.
--- Their categories are ready; the items and prices are added by the clinic.
 INSERT IGNORE INTO medication_categories (category_name, description) VALUES
  ('Wellness products', 'Supplements, shampoos and other products sold at the counter'),
  ('Pet foods',         'Food sold at the clinic');

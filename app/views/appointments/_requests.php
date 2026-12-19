@@ -1,5 +1,4 @@
 <?php
-/** Requests waiting to be confirmed, at the top of the Dashboard and Appointments. @var array $requests */
 if (!$requests) {
     return;
 }

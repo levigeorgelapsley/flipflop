@@ -1,4 +1,4 @@
-<?php /** @var array $rows @var int $page @var int $pages @var int $total @var string $from @var string $to @var string $status @var ?int $ownerId @var string $term @var bool $money @var ?array $summary @var array $aging @var ?string $ownerName */
+<?php
 $statusOptions = ['outstanding' => 'Not fully paid', 'overdue' => 'Overdue'] + PAYMENT_STATUS_LABELS;
 ?>
 <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
@@ -32,7 +32,6 @@ $statusOptions = ['outstanding' => 'Not fully paid', 'overdue' => 'Overdue'] + P
 <?php endif; ?>
 
 <?php
-// The "Filters" toggle at phone width names what is narrowing the list (the default range is the last three months).
 $defaultRange = $from === date('Y-m-01', strtotime('-2 months')) && $to === date('Y-m-d');
 $activeFilters = [
     $term !== '' ? '“' . $term . '”' : null,

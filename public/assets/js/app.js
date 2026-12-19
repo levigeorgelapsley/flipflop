@@ -1,9 +1,6 @@
-/* Paws, Beaks & Hooves: shared page behaviour, on top of Bootstrap's bundled JS. */
 (function () {
   'use strict';
 
-  // ---------- Navigation drawer (phone width): Bootstrap offcanvas ----------
-  // Bootstrap opens and closes it, traps focus and closes on Escape; this keeps the Menu button's state announced.
   var drawer = document.getElementById('sidebar');
   var menuBtn = document.querySelector('[data-bs-target="#sidebar"][data-bs-toggle]');
   if (drawer && menuBtn) {
@@ -77,7 +74,6 @@
   document.querySelectorAll('form[data-validate]').forEach(function (form) {
     form.setAttribute('novalidate', '');
     fields(form).forEach(function (el) {
-      // Fields that already show a server error are re-checked as the user types.
       if (el.getAttribute('aria-invalid') === 'true') el.dataset.touched = '1';
       el.addEventListener('blur', function () {
         if (el.value.trim() !== '' || el.dataset.touched) {
@@ -153,7 +149,6 @@
       }
     });
   });
-  // A page brought back from the browser's history must not keep a busy button.
   window.addEventListener('pageshow', function (e) {
     if (!e.persisted) return;
     document.querySelectorAll('button[aria-busy="true"]').forEach(function (b) { b.disabled = false; b.removeAttribute('aria-busy'); });
@@ -176,7 +171,6 @@
     s.addEventListener('change', function () { s.form.submit(); });
   });
 
-  // ---------- Filters toggle (phone width): the list comes first, the form opens on request ----------
   document.querySelectorAll("[data-filters-toggle]").forEach(function (btn) {
     var form = document.getElementById(btn.getAttribute("aria-controls"));
     if (!form) return;
@@ -188,7 +182,6 @@
     });
   });
 
-  // ---------- Scrolling tab bars: the current tab in view, a fade on any edge that hides more ----------
   document.querySelectorAll("[data-scroll-tabs]").forEach(function (bar) {
     var current = bar.querySelector("[aria-current]");
     if (current && bar.scrollWidth > bar.clientWidth) {

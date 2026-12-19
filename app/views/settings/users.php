@@ -1,4 +1,4 @@
-<?php /** @var array $rows @var array $admin @var string $term @var string $role @var string $status */ ?>
+<?php ?>
 <?= render_partial('settings/_tabs', ['tab' => 'users']) ?>
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
   <form class="filters d-flex flex-wrap gap-2 align-items-end" method="get" action="<?= e(url('settings/users')) ?>" role="search">

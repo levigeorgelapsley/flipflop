@@ -1,5 +1,3 @@
-// Phone-width defects approved by filter forms behind a "Filters" toggle on the
-// schedule, billing and inventory lists, and a Settings tab bar where no tab hides silently off-screen.
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { expect, expectText } from '../expect.mjs';
@@ -21,7 +19,6 @@ export default {
       expect(await shown(b, form), `${path}: the toggle opens the form`);
       expect((await b.eval(`document.querySelector('[data-filters-toggle]').getAttribute('aria-expanded')`)) === 'true', `${path}: aria-expanded follows`);
     }
-    // Filtering works exactly as before: choosing a status reloads the list, and the toggle now says so.
     await b.goto(`${t.base}/billing`);
     await b.click('[data-filters-toggle]');
     const loaded = b.waitFor('Page.loadEventFired');

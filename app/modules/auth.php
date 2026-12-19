@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Module 0: secure login with role-based access (Program Specification item 1, Figure 52).
 
 route('GET', '/', function () {
     $u = current_user();

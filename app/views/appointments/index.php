@@ -1,5 +1,4 @@
 <?php
-/** @var array $rows @var array $requests @var string $view @var string $date @var string $from @var string $to @var ?int $vet @var string $status @var string $term @var array $vets @var string $stamp */
 // Links keep the current filters and change only what is given.
 $current = array_filter(['view' => $view, 'date' => $date, 'vet' => $vet === -1 ? 'none' : $vet, 'status' => $status, 'q' => $term], fn($v) => $v !== null && $v !== '');
 $q = fn(array $over) => url('appointments', array_merge($current, $over));
@@ -56,7 +55,6 @@ $item = function (array $r, bool $compact = false): string {
 <?php endif; ?>
 
 <?php
-// The "Filters" toggle at phone width names what is narrowing the schedule.
 $listDefault = $view === 'list' && $from === date('Y-m-d') && $to === date('Y-m-d', strtotime('+30 days'));
 $activeFilters = [
     $view === 'list' && !$listDefault ? fmt_period($from, $to) : null,

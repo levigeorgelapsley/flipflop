@@ -1,17 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Validate input against rules and return the cleaned values.
- * Throws UserError with one plain-language message per field.
- *
- * Rules: required, email, phone, int, money, decimal, date, time, not_future, not_past,
- *        max:N (characters), min:N (characters), min_value:N, max_value:N, in:a,b,c,
- *        exists:table.column, password, same:field
- * A field without "required" may be empty; it is then returned as null.
- *
- * @param array<string, array{0:string, 1:string|array}> $rules  field => [label, rules]
- */
 function validate(array $input, array $rules): array
 {
     $clean = [];
@@ -106,7 +95,6 @@ function valid_date(string $value): bool
     return $d !== false && $d->format('Y-m-d') === $value && $value >= '1900-01-01' && $value <= '2100-12-31';
 }
 
-/** exists:table.column[,extra=value]; identifiers are checked against a pattern, values are bound. */
 function exists_check(string $arg, string $value): bool
 {
     $parts = explode(',', $arg);
@@ -127,7 +115,6 @@ function exists_check(string $arg, string $value): bool
     return q_value($sql . ' LIMIT 1', $params) !== null;
 }
 
-/** Field error message for a form, from the last UserError. */
 function field_error(array $errors, string $field): string
 {
     return isset($errors[$field]) ? '<p class="invalid-feedback d-block field-error" id="' . e($field) . '-error">' . e($errors[$field]) . '</p>' : '';

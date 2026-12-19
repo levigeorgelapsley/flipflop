@@ -1,5 +1,4 @@
 <?php
-/** @var array $user @var array $m @var array $today @var array $attention @var array $upcoming @var array $requests @var string $stamp @var bool $money */
 $name = $user['role'] === ROLE_VET ? 'Dr. ' . $user['last_name'] : $user['first_name'];
 $lowCount = count($attention['low_stock']);
 ?>

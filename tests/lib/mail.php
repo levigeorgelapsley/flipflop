@@ -15,7 +15,6 @@ function clear_sink(): void
     }
 }
 
-/** Messages received, oldest first: [['to' => ..., 'subject' => ..., 'body' => ...], ...] */
 function sink_messages(): array
 {
     $out = [];
@@ -30,10 +29,6 @@ function sink_messages(): array
     return $out;
 }
 
-/**
- * Start the SMTP sink for this test run (stopped by the caller with proc_terminate).
- * If something already listens on the port, assume it is a sink left by another run and use it.
- */
 function start_sink(int $port = 2525)
 {
     $probe = @stream_socket_client("tcp://127.0.0.1:$port", $e, $s, 0.5);

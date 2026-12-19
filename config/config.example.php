@@ -1,11 +1,7 @@
 <?php
-// Copy to config/config.php (bin/install.php does this for you). config.php is gitignored:
-// it holds this machine's database password and, later, the clinic's SMTP login.
-// Never commit real credentials, and never put them anywhere else in the code.
 
 return [
     'app' => [
-        // Used to sign email-confirmation links. bin/install.php fills in a random value.
         'secret' => '',
         // Full address of the site, used in links inside emails.
         'base_url' => 'http://localhost/paws',
@@ -20,7 +16,6 @@ return [
     ],
 
     // Outgoing email (appointment confirmations, reminders, receipts).
-    // Leave host empty until the clinic supplies its SMTP account; emails are then
     // kept in the email log as "queued" and sent once SMTP is set up.
     'mail' => [
         'host' => '',
@@ -33,7 +28,6 @@ return [
         'timeout' => 15,
     ],
 
-    // Overrides used by the automated tests. Selected with the PAWS_ENV environment variable.
     'envs' => [
         'test' => [
             'db' => ['name' => 'paws_test'],

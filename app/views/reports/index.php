@@ -1,9 +1,9 @@
-<?php /** @var array $summary @var array $recent */
+<?php
 $m = $summary;
 $monthLabel = date('F Y', strtotime($m['from']));
 $range = ['from' => $m['from'], 'to' => $m['to']];
 ?>
-<?php /* .reports-top: at phone width the month picker moves directly under the page title (CSS order). */ ?>
+<?php ?>
 <div class="reports-top">
 <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
   <div>

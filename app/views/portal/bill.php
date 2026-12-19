@@ -1,4 +1,4 @@
-<?php /** @var array $b */ ?>
+<?php ?>
 <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4 no-print">
   <div>
     <?= back_link('portal/bills', 'Bills') ?>

@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Module 2, unit: parsing of repeated form rows, access rule for pets, form rules.
 
 test('prescriptions: empty lines are dropped, others kept in order', function () {
     assert_same(['Amoxicillin 250 mg twice a day', 'Vitamin B'], parse_prescriptions(['prescriptions' => ['  Amoxicillin 250 mg twice a day ', '', '   ', 'Vitamin B']]));

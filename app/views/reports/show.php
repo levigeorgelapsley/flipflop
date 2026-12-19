@@ -1,4 +1,4 @@
-<?php /** @var string $slug @var array $meta @var array $f @var ?array $r @var array $user */
+<?php
 $query = array_filter(['view' => $f['view'], 'from' => $f['from'], 'to' => $f['to']], fn($v) => $v !== '');
 $errors = $f['errors'];
 ?>

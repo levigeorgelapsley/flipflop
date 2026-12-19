@@ -1,5 +1,4 @@
 <?php
-/** @var string $content @var string $title */
 $flashes = take_flashes();
 ?><!DOCTYPE html>
 <html lang="en">
@@ -31,13 +30,9 @@ $flashes = take_flashes();
       <?= $content ?>
     </div>
   </main>
-  <?php /* After the card in the page order: the form is what people come for. On wide screens CSS places this
-     in the clinic panel on the left; on phones it is the small print under the card. */ ?>
+  <?php ?>
   <div class="public-intro">
-    <?php /* The hero is the clinic itself, from Settings. No word ever splits across lines, and
-       "&" never ends one. On phones the logo above already names the clinic,
-       so the heading is kept for screen readers and the small print is just the details. The tagline and the
-       sentence under it were removed. */ ?>
+    <?php ?>
     <h2 class="public-name"><?= clinic_name_html($clinic['name']) ?></h2>
     <?php if ($where !== ''): ?><p class="public-name-sub"><?= e($where) ?></p><?php endif; ?>
     <?php $addr = trim(setting('clinic_address')); $phone = trim(setting('clinic_contact_number')); ?>

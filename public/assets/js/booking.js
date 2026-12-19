@@ -1,4 +1,3 @@
-/* Booking form: pets follow the owner, the estimate follows the services, and the time list shows only free times. */
 (function () {
   'use strict';
   var form = document.querySelector('form[data-booking]');

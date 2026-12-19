@@ -1,15 +1,9 @@
-// Polish audit (BRIEF, Phase 3): crawl every page each role can reach by following links, and check
-// on each one: the link works (no 404 or 500), the page has a title and one main heading, no
-// placeholder or debug text, every icon has a text label, every field has a label, at most one
-// primary button, forms check as you type, and nothing scrolls sideways at 390 px or 1440 px.
-// Downloads (PDF, CSV, photos, receipts) are fetched and must answer 200.
 import { expect } from '../expect.mjs';
 
 const SKIP = [/\/logout$/, /\/verify\//, /\/account\/setup\//];
 const DOWNLOAD = [/\/pdf(\?|$)/, /\/excel(\?|$)/, /\/files\/\d+/, /\/photo$/, /\/receipts\/\d+\/pdf/];
 const PLACEHOLDER = /\b(lorem ipsum|TODO|TBD|FIXME|placeholder text|undefined|NaN)\b|Notice:|Warning:|Fatal error|Deprecated:|<\?=|\{\{|\bArray\b/;
 
-/** One page per route shape: numbers become {id}, dates become {date}. */
 function shape(url) {
   const u = new URL(url);
   const q = [...u.searchParams.keys()].sort().map((k) => k + '=' + (['view', 'status', 'type', 'role', 'verification'].includes(k) ? u.searchParams.get(k) : '*')).join('&');

@@ -1,12 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/*
- * Signed links for email confirmation and account setup: no token table is needed.
- * A link carries what it is for, the user, an expiry time and a fingerprint of the account's
- * current state, signed with the app secret (config/config.php). Once the account changes
- * (confirmed, or a password set) the fingerprint no longer matches, so each link works once.
- */
 
 function account_fingerprint(array $user): string
 {
@@ -19,7 +13,6 @@ function sign_link_token(string $purpose, array $user, int $ttlSeconds): string
     return $payload . '.' . link_signature($payload);
 }
 
-/** The user the token is for, or null if it is forged, expired, for another purpose, or already used. */
 function read_link_token(string $purpose, string $token): ?array
 {
     $parts = explode('.', $token);

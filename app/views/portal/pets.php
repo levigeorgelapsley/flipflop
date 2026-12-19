@@ -1,4 +1,4 @@
-<?php /** @var array $pets */ ?>
+<?php ?>
 <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
   <div><h1>My pets</h1><p>Pets you add online are checked by the clinic at their first visit.</p></div>
   <a class="btn btn-primary" href="<?= e(url('portal/pets/new')) ?>"><?= icon('plus') ?><span>Add a pet</span></a>

@@ -1,12 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Sends appointment reminders that are due and retries emails still waiting in the email log.
- * Run it every 15 minutes, for example with Windows Task Scheduler:
- *   C:\xampp\php\php.exe C:\path\to\paws-beaks-hooves-vet-clinic\bin\send-reminders.php
- * It prints what it did and never prints email addresses or message text.
- */
 
 if (PHP_SAPI !== 'cli') {
     http_response_code(404);

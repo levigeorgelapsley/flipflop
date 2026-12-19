@@ -1,5 +1,3 @@
-// Module 5 end-to-end: see stock levels at a glance, restock a delivery, adjust with a reason,
-// get the low stock alert by email, and check every number against the database.
 import { expect, expectText } from '../expect.mjs';
 
 let mid;

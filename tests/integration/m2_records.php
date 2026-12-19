@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Module 2, integration: records saved to MySQL, duplicate prevention, delete rules, and access over HTTP.
 
 function m2_owner_input(array $over = []): array
 {

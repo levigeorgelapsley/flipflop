@@ -1,10 +1,8 @@
-// Module 3 end-to-end: booking with free-time checks, the schedule views, confirming and cancelling, and the emails.
 import { expect, expectText } from '../expect.mjs';
 
 function manilaDate(offsetDays = 0) {
   return new Date(Date.now() + 8 * 3600 * 1000 + offsetDays * 864e5).toISOString().slice(0, 10);
 }
-/** First day from tomorrow that is not a Sunday (the clinic's default closed day). */
 function openDay(ahead = 1) {
   for (let i = ahead; i < ahead + 7; i++) {
     const d = manilaDate(i);

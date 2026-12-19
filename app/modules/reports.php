@@ -1,15 +1,8 @@
 <?php
 declare(strict_types=1);
 
-// Module 6: Report Generation (Tables 25–26; Figures 26, 39, 50 and 62–65).
 //
-// Four reports for a chosen date range: medical records, appointments (daily, monthly, summary),
-// billing (sales, revenue, accounts receivable) and inventory. Each report is built once as plain
-// data (summary figures, tables, insights) and then shown as a page, printed, or saved as a PDF or
-// an Excel-readable CSV file. Saved files are listed under "Recently generated reports" (Figure 39).
 //
-// The figures use the same rules as the dashboard, billing and inventory screens (app/lib/stock.php),
-// so a number means the same thing everywhere: revenue is cash received, stock is unexpired units.
 
 const REPORT_TYPES = [
     'medical-records' => [
@@ -47,7 +40,6 @@ const REPORT_MAX_DAYS = 1830;   // five years
 
 // ---------------- Building blocks ----------------
 
-/** A table column. $kind: text, int, money, date, month, status, pct. */
 function rcol(string $key, string $label, string $kind = 'text', float $width = 1.0, ?Closure $href = null): array
 {
     return ['key' => $key, 'label' => $label, 'kind' => $kind, 'w' => $width, 'href' => $href];
@@ -63,7 +55,6 @@ function rcard(string $label, string $value, string $note = '', string $tone = '
     return ['label' => $label, 'value' => $value, 'note' => $note, 'tone' => $tone];
 }
 
-/** A cell as plain text: the same wording on the page, in the PDF and in the CSV header rows. */
 function report_cell_text(array $col, mixed $v): string
 {
     if ($v === null || $v === '') {
@@ -80,7 +71,6 @@ function report_cell_text(array $col, mixed $v): string
     };
 }
 
-/** A cell for a spreadsheet: numbers stay numbers, dates stay sortable. */
 function report_cell_raw(array $col, mixed $v): string
 {
     if ($v === null) {
@@ -121,10 +111,6 @@ function fmt_period(string $from, string $to): string
     return fmt_date($from) . ' – ' . fmt_date($to);
 }
 
-/**
- * Date range and view from the query string. Errors are returned per field so the page can show
- * them under the date boxes; the report is not built until they are fixed.
- */
 function report_filters(string $type, array $q): array
 {
     $views = REPORT_TYPES[$type]['views'];
@@ -134,7 +120,6 @@ function report_filters(string $type, array $q): array
     }
     $defaultFrom = date('Y-m-01');
     if ($type === 'billing' && $view === 'receivables') {
-        // What is owed is usually wanted in full: start from the oldest unpaid bill.
         $defaultFrom = (string) (q_value("SELECT MIN(billing_date) FROM bills WHERE payment_status <> 'paid'") ?: $defaultFrom);
         $defaultFrom = min($defaultFrom, date('Y-m-01'));
     }
@@ -156,7 +141,6 @@ function report_filters(string $type, array $q): array
     return ['from' => $from, 'to' => $to, 'view' => $view, 'errors' => $errors];
 }
 
-/** Build one report as data. */
 function build_report(string $type, string $from, string $to, string $view = ''): array
 {
     $meta = REPORT_TYPES[$type] ?? abort(404, 'There is no report of that kind.');
@@ -262,7 +246,6 @@ function report_medical_records(string $from, string $to): array
     ];
 }
 
-// ---------------- Appointments (Table 25, Figure 63) ----------------
 
 function report_appointments(string $from, string $to, string $view): array
 {
@@ -397,7 +380,6 @@ function report_billing(string $from, string $to, string $view): array
     };
 }
 
-/** Bills dated in the period with what has been paid on them so far. */
 function report_bills(string $from, string $to, bool $unpaidOnly = false): array
 {
     $rows = q_all('SELECT b.bill_id, b.billing_date, b.due_date, b.subtotal, b.discount_amount, b.total_amount, b.payment_status, ' . bill_balance_sql() . ' AS balance,
@@ -576,7 +558,6 @@ function report_billing_receivables(string $from, string $to): array
     }
     unset($b);
     $owed = cents_sum($bills, 'balance');
-    // Overdue means past its due date, as on the billing screen; the aging table also counts bills with no due date from their invoice date.
     $overdue = array_filter($bills, fn($b) => $b['overdue']);
     $overdueCents = cents_sum($overdue, 'balance');
     $over60 = $aging['61–90 days']['cents'] + $aging['Over 90 days']['cents'];
@@ -731,7 +712,6 @@ function reports_month_summary(string $month): array
     ];
 }
 
-// ---------------- Files: PDF, CSV, and the list of generated reports ----------------
 
 function report_file_name(array $r, string $ext): string
 {
@@ -739,7 +719,6 @@ function report_file_name(array $r, string $ext): string
     return "$slug-report-{$r['from']}-to-{$r['to']}.$ext";
 }
 
-/** Save a generated file and list it under "Recently generated reports". Returns the new id. */
 function store_generated_report(array $r, string $format, string $bytes, int $userId): int
 {
     $stored = bin2hex(random_bytes(16)) . '.' . $format;
@@ -781,12 +760,10 @@ function send_download(string $bytes, string $mime, string $fileName, bool $inli
     exit;
 }
 
-/** Spreadsheet file: UTF-8 CSV with a byte-order mark so Excel reads the peso sign and names correctly. */
 function report_csv(array $r): string
 {
     $out = fopen('php://temp', 'r+');
     $put = function (array $cells) use ($out) {
-        // A cell that starts with = + - @ could run as a formula in Excel; a leading apostrophe stops that.
         fputcsv($out, array_map(fn($c) => preg_match('/^[=+\-@\t\r]/', (string) $c) && !is_numeric($c) ? "'" . $c : (string) $c, $cells), ',', '"', '');
     };
     $put([setting('clinic_name', 'Paws, Beaks & Hooves Veterinary Clinic')]);
@@ -819,11 +796,6 @@ function report_csv(array $r): string
     return "\xEF\xBB\xBF" . stream_get_contents($out);
 }
 
-/**
- * Lay out one or more reports in a PDF.
- * A plain working document: portrait A4, black and white safe (no colour carries
- * meaning, no filled blocks), clinic header, ruled tables, page numbers. Figures and totals are unchanged.
- */
 function report_pdf(array $reports, string $docTitle, array $user): string
 {
     $maxCols = 0;
@@ -905,7 +877,6 @@ function report_pdf(array $reports, string $docTitle, array $user): string
             $y += 20;
         }
 
-        // Tables: a ruled header, a hairline under each row, a heavier rule above the total.
         foreach ($r['sections'] as $s) {
             $cols = $s['cols'];
             $totalW = array_sum(array_column($cols, 'w'));
@@ -1024,7 +995,6 @@ route('GET', '/reports', function () {
     ]);
 });
 
-// Every report for one month in a single PDF ("Export all" in Figure 39).
 route('GET', '/reports/month/pdf', function () {
     $user = require_earnings_access();
     $month = query_param('month', date('Y-m'));

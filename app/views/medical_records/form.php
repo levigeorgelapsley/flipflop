@@ -1,5 +1,4 @@
 <?php
-/** @var ?array $record @var array $errors @var array $state @var array $pets @var array $vets @var array $user @var int $presetPet */
 $r = $record ?? [];
 $v = fn($k) => $r[$k] ?? '';
 $action = $record ? url('medical-records/' . $record['record_id'] . '/edit') : url('medical-records/new');

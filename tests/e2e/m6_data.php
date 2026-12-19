@@ -1,9 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Data for the module 6 (reports) browser flow: a few weeks of appointments, medical records, bills
-// and payments in the e2e database, made through the app's own functions so stock and money move
-// the way they do in real use. Safe to run twice: it does nothing if its owner already exists.
 
 putenv('PAWS_ENV=e2e');
 $root = dirname(__DIR__, 2);
@@ -18,7 +15,6 @@ $staff = q_row("SELECT * FROM users WHERE email = 'staff@example.test'");
 $vet = q_row("SELECT * FROM users WHERE email = 'vet@example.test'");
 $vet2 = q_row("SELECT * FROM users WHERE email = 'vet2@example.test'");
 $day = fn(int $ago) => date('Y-m-d', strtotime("-$ago days"));
-// Keep every date inside this month, so "this month" defaults show all of it.
 $ago = fn(int $n) => min($n, (int) date('j') - 1);
 
 db()->beginTransaction();   // all or nothing, so a failed run leaves no half data behind

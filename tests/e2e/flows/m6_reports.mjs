@@ -1,6 +1,3 @@
-// Module 6 end-to-end: the reports page, each report on screen against the database, the dates
-// checked as you type, PDF and Excel downloads that are kept and can be opened again, printing,
-// phone layout, and owners kept out.
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { expect, expectText } from '../expect.mjs';
@@ -8,7 +5,6 @@ import { expect, expectText } from '../expect.mjs';
 const peso = (n) => '₱' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const today = () => new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
 const monthStart = () => today().slice(0, 8) + '01';
-/** Fetch a link with the page's own session and describe the response. */
 const fetchInfo = (b, href) => b.eval(`fetch(${JSON.stringify(href)}).then(async r => {
   const buf = new Uint8Array(await r.arrayBuffer());
   return { status: r.status, type: r.headers.get('content-type'), disposition: r.headers.get('content-disposition'),
@@ -33,7 +29,6 @@ export default {
     expect(await cardValue(b, 'Total billed') === peso(m.billed), `total billing ${await cardValue(b, 'Total billed')} = ${peso(m.billed)}`);
     expect(await cardValue(b, 'Appointments') === String(m.appts), 'appointments match the database');
     expect(await cardValue(b, 'Medical records') === String(m.recs), 'medical records match the database');
-    // Design review verdict 2: the reports are a ruled index (no card grid) and the empty file list is one line.
     expect((await b.eval(`document.querySelectorAll('.report-index > li.report-type').length`)) === 4 && !(await b.exists('.report-type.card')), 'four rows in a ruled index, no cards');
     expect((await b.exists('p.ledger-empty')) && !(await b.exists('.card.empty')), 'empty file list is a single line');
     await t.shoot('m6-reports', '/reports');
@@ -49,7 +44,6 @@ export default {
     expect(await cardValue(b, 'Total invoices') === String(s.n), 'invoice count');
     expect(await cardValue(b, 'Paid invoices') === String(s.paid), 'paid invoices');
     expect(await b.eval(`document.querySelectorAll('.report-section')[0].querySelectorAll('tbody tr').length`) === Number(s.n), 'one row per invoice');
-    // Last day before first day: the message appears under the field without submitting.
     await b.fill('#f-from', today());
     await b.fill('#f-to', monthStart() === today() ? '2020-01-01' : monthStart());
     await b.blur('#f-to');

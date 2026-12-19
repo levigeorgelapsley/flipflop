@@ -1,4 +1,4 @@
-<?php /** @var array $rows @var int $page @var int $pages @var int $total @var string $term @var ?int $typeId @var string $verification @var array $types */
+<?php
 $verificationOptions = ['verified' => 'Verified by the clinic', 'unverified' => 'Added online, not yet verified'];
 ?>
 <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
@@ -8,7 +8,7 @@ $verificationOptions = ['verified' => 'Verified by the clinic', 'unverified' => 
   <a class="btn btn-primary" href="<?= e(url('pets/new')) ?>"><?= icon('plus') ?><span>Add pet</span></a>
 </div>
 
-<?php /* On a phone the search stays in view and the two lists wait behind "Filters"; on desktop nothing is hidden. */ ?>
+<?php ?>
 <form class="filters filters-search-first d-flex flex-wrap gap-3 align-items-end mb-4" method="get" action="<?= e(url('pets')) ?>" role="search" data-autosubmit>
   <div class="field field-grow">
     <label class="form-label" for="q">Search pets</label>

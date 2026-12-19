@@ -55,7 +55,6 @@ function require_login(): array
     return $u;
 }
 
-/** Server-side role check. Every route calls this or require_login(). */
 function require_role(string ...$roles): array
 {
     $u = require_login();
@@ -70,10 +69,6 @@ function require_staff(): array
     return require_role(ROLE_VET, ROLE_STAFF);
 }
 
-/**
- * The clinic's earnings and totals (Reports, revenue, amounts owed) are for the veterinarian only:
- * Staff should not see the clinic earnings. Staff still see each bill.
- */
 function can_see_earnings(array $user): bool
 {
     return $user['role'] === ROLE_VET;
@@ -93,10 +88,6 @@ function login_fail_counts(string $email, string $ip): array
     ];
 }
 
-/**
- * Check email and password. Returns the user row; throws UserError with a plain message.
- * Failed attempts are counted per email and per IP address.
- */
 function attempt_login(string $email, string $password, ?string $ip = null): array
 {
     $email = mb_strtolower(trim($email));
@@ -108,7 +99,6 @@ function attempt_login(string $email, string $password, ?string $ip = null): arr
     }
 
     $user = q_row('SELECT * FROM users WHERE email = ?', [$email]);
-    // Same work whether or not the account exists, so timing does not reveal which emails are registered.
     $hash = $user['password'] ?? '$2y$12$hbUjlEihcwXeTzoU1o.TaeFvXkGRrJmEYBFc62Nri.jpcswfjAvJq';
     $ok = password_verify($password, $hash) && $user !== null && $user['password'] !== null;
 
@@ -149,7 +139,6 @@ function home_path_for(array $user): string
     return $user['role'] === ROLE_OWNER ? 'portal' : 'dashboard';
 }
 
-/** Password rules shared by registration, user management and profile pages. */
 function password_problem(string $password): ?string
 {
     if (mb_strlen($password) < 8) {

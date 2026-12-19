@@ -1,4 +1,4 @@
-<?php /** @var array $record @var array $user */ $r = $record; ?>
+<?php $r = $record; ?>
 <header class="print-clinic d-none d-print-block"><strong><?= e(setting('clinic_name', 'Paws, Beaks & Hooves Veterinary Clinic')) ?></strong><?php foreach (['clinic_address', 'clinic_contact_number', 'clinic_email'] as $k): ?><?php if (trim((string) setting($k, '')) !== ''): ?> · <?= e(setting($k)) ?><?php endif; ?><?php endforeach; ?></header>
 <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
   <div>

@@ -1,5 +1,3 @@
-// Module 4 end-to-end: bill a completed visit, see totals before saving, stock taken out earliest-expiry first,
-// cash payments with receipts, a refused bill that leaves no trace, and the receivables view.
 import { expect, expectText } from '../expect.mjs';
 
 let ids = {};

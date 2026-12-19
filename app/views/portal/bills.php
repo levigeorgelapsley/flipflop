@@ -1,4 +1,4 @@
-<?php /** @var array $bills */
+<?php
 $owed = array_sum(array_map(fn($b) => to_cents($b['balance']), array_filter($bills, fn($b) => $b['payment_status'] !== 'paid')));
 ?>
 <div class="page-head mb-4"><h1>Bills</h1><p>Payments are made in cash at the clinic.<?= $owed ? ' You have ' . e(peso(from_cents($owed))) . ' to pay.' : '' ?></p></div>

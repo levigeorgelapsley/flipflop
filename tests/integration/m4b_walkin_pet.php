@@ -1,9 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Client request (2026-12-15), integration: a walk-in bill can name one of the owner's pets.
-// Appointment bills take the visit's pet. The pet shows wherever the bill does.
-// Uses m4_world(), m4_bill() and m4_http_world() from m4_billing.php: run it with the "m4" filter, which loads both files.
 
 test('walk-in pet: a walk-in bill can name one of the owner\'s pets, and it shows everywhere the bill does', function () {
     $w = m4_world();

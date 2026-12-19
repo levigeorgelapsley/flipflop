@@ -1,5 +1,4 @@
 <?php
-/** @var ?array $med @var array $errors @var array $state @var array $categories @var array $batches */
 $m = $med ?? [];
 $v = fn($k) => $m[$k] ?? '';
 $action = $med ? url('medications/' . $med['medication_id'] . '/edit') : url('medications/new');

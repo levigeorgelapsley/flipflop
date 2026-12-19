@@ -1,9 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Module 4, integration: bills, stock deduction (earliest expiry first), payments, and the books balancing.
 
-/** Staff, owner, a consultation service that uses 2 syringes, and two stocked items. */
 function m4_world(): array
 {
     $staff = make_user(ROLE_STAFF);
@@ -304,13 +302,11 @@ test('edit bill: a partly paid bill stays editable, but its total cannot go belo
     $id = m4_bill($w, [[$consult, 1], [$amox, 10]]);   // 450 + 150 = 600
     record_payment($id, ['amount_paid' => '500', 'payment_date' => date('Y-m-d')], $w['staff']);
     assert_true(bill_items_editable(find_bill($id)), 'partly paid: still editable');
-    // Medicine added after a part payment: still part paid, the balance grows.
     m4_edit($id, $w, [[$consult, 1], [$amox, 12]]);
     $b = find_bill($id);
     assert_same('630.00', $b['total_amount']);
     assert_same('partially_paid', $b['payment_status']);
     assert_same('130.00', $b['balance']);
-    // Removing too much would leave the total under the ₱500 paid: refused, nothing changes.
     $before = table_counts();
     clear_sink();
     assert_throws(UserError::class, fn() => m4_edit($id, $w, [[$consult, 1]]), 'items', '₱500.00 has already been paid on this bill, so its total cannot go below ₱500.00. With these changes it would be ₱450.00');
@@ -318,7 +314,6 @@ test('edit bill: a partly paid bill stays editable, but its total cannot go belo
     assert_eq($before, table_counts(), 'no stock moved');
     assert_same('630.00', find_bill($id)['total_amount']);
     assert_eq([], sink_messages());
-    // Exactly the amount paid is allowed, and settles the bill, which then locks.
     m4_edit($id, $w, [[$consult, 1], [$amox, 12]], ['discount_amount' => '130']);
     $b = find_bill($id);
     assert_same('500.00', $b['total_amount']);
@@ -444,7 +439,6 @@ test('reconciliation: stock, bills, payments and receivables all agree after a b
     } catch (UserError) {
     }
 
-    // 1. Each bill: lines add up, total = subtotal − discount, status matches payments.
     foreach ($billIds as $id) {
         $b = find_bill($id);
         $lines = array_sum(array_map(fn($i) => to_cents($i['total_amount']), $b['items']));
@@ -456,7 +450,6 @@ test('reconciliation: stock, bills, payments and receivables all agree after a b
         $expect = to_cents($b['balance']) === 0 ? 'paid' : (to_cents($b['paid']) > 0 ? 'partially_paid' : 'unpaid');
         assert_same($expect, $b['payment_status'], "status of $id");
     }
-    // 2. Stock: units deducted for billing = units the bills needed; batches = opening + all movements.
     $needed = [];
     foreach (q_all('SELECT item_type, service_id, medication_id, quantity FROM bill_items') as $it) {
         if ($it['item_type'] === 'medication') {
@@ -476,7 +469,6 @@ test('reconciliation: stock, bills, payments and receivables all agree after a b
     }
     $bad = (int) q_value('SELECT COUNT(*) FROM inventory_transactions WHERE new_quantity <> previous_quantity + quantity_change OR new_quantity < 0');
     assert_eq(0, $bad, 'every stock movement adds up');
-    // 3. Money: what is owed = billed − received; the dashboard and billing page agree.
     $billed = to_cents((string) q_value('SELECT SUM(total_amount) FROM bills'));
     $received = to_cents((string) q_value('SELECT SUM(amount_paid) FROM payment_transactions'));
     assert_eq($billed - $received, to_cents(outstanding_total()), 'receivables');

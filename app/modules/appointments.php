@@ -1,9 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Module 3: Appointment Management (Tables 17–19, Figures 22, 31 and 53).
-// Booking checks the clinic's hours, the veterinarian's free time and the pet's other bookings inside one
-// transaction, so two people cannot take the same slot. Owners are emailed on booking and on significant changes.
 
 const APPT_ACTIVE = ['pending', 'confirmed'];
 const APPT_TRANSITIONS = [
@@ -21,7 +18,6 @@ function appt_status_id(string $name): int
     return (int) $id;
 }
 
-/** "09:30" or "09:30:00" → minutes after midnight. */
 function tmin(string $t): int
 {
     [$h, $m] = array_map('intval', explode(':', $t));
@@ -38,7 +34,6 @@ function clinic_hours(): array
     $days = array_values(array_filter(array_map('intval', explode(',', setting('open_days', '1,2,3,4,5,6'))), fn($d) => $d >= 1 && $d <= 7));
     $open = tmin(setting('opening_time', '08:00'));
     $close = tmin(setting('closing_time', '17:00'));
-    // Each day uses the usual hours unless it has its own (hours_N = "08:00-19:00"; Saturdays run longer).
     $byDay = [];
     foreach (range(1, 7) as $n) {
         $own = day_hours_setting($n);
@@ -53,7 +48,6 @@ function clinic_hours(): array
     ];
 }
 
-/** A day's own hours from hours_N, in minutes, or null when the day uses the usual hours. */
 function day_hours_setting(int $n): ?array
 {
     if (!preg_match('/^(\d{2}:\d{2})-(\d{2}:\d{2})$/', setting("hours_$n"), $m)) {
@@ -62,7 +56,6 @@ function day_hours_setting(int $n): ?array
     return ['open' => tmin($m[1]), 'close' => tmin($m[2])];
 }
 
-/** Opening and closing minute on a date, or null if the clinic is closed that day. */
 function hours_on(string $date): ?array
 {
     $h = clinic_hours();
@@ -70,8 +63,6 @@ function hours_on(string $date): ?array
     return in_array($dow, $h['days'], true) ? $h['by_day'][$dow] : null;
 }
 
-/** The week's open hours in words, days with the same hours grouped: "Mon–Fri 9 AM–6 PM · Sat 8 AM–7 PM".
- *  Closed days are left out of the words; they stay closed for booking. */
 function hours_summary(): string
 {
     $h = clinic_hours();
@@ -93,7 +84,6 @@ function hours_summary(): string
     return implode(' · ', array_map(fn($g) => $label($g['from']) . ($g['to'] > $g['from'] ? '–' . $label($g['to']) : '') . ' ' . $g['text'], $open));
 }
 
-/** How long a visit with these services takes: the services' total, at least one slot. */
 function services_length(array $serviceIds): int
 {
     $slot = clinic_hours()['slot'];
@@ -104,10 +94,6 @@ function services_length(array $serviceIds): int
     return max($slot, $sum);
 }
 
-/**
- * Pending and confirmed appointments on a date, with start minute and length.
- * A new time the clinic proposed also holds its slot until the owner answers, so both times count.
- */
 function day_bookings(string $date, ?int $excludeId = null): array
 {
     $slot = clinic_hours()['slot'];
@@ -129,11 +115,6 @@ function day_bookings(string $date, ?int $excludeId = null): array
     return $rows;
 }
 
-/**
- * Why this time cannot be booked, in plain words, or null if it can.
- * With no veterinarian chosen, the time is free while at least one active veterinarian is free.
- * $bookings and $vets (active veterinarians' ids) can be passed in when checking many times on one day.
- */
 function slot_problem(string $date, int $start, int $length, ?int $vetId, ?int $petId, ?int $excludeId = null, ?array $bookings = null, bool $allowPast = false, ?array $vets = null): ?string
 {
     $h = clinic_hours();
@@ -168,7 +149,6 @@ function slot_problem(string $date, int $start, int $length, ?int $vetId, ?int $
             }
         }
     } else {
-        // Unassigned requests also need a veterinarian, so count every overlapping booking.
         $busy = count($overlaps);
         if ($busy >= count($vets)) {
             return 'Every veterinarian is booked at this time. Choose another time.';
@@ -177,13 +157,11 @@ function slot_problem(string $date, int $start, int $length, ?int $vetId, ?int $
     return null;
 }
 
-/** @return int[] */
 function active_vet_ids(): array
 {
     return array_map('intval', array_column(veterinarians(), 'user_id'));
 }
 
-/** Start times ("09:30") that can still be booked on a date for a visit of this length. */
 function available_slots(string $date, int $length, ?int $vetId = null, ?int $petId = null, ?int $excludeId = null): array
 {
     if (!valid_date($date)) {
@@ -205,7 +183,6 @@ function available_slots(string $date, int $length, ?int $vetId = null, ?int $pe
     return $out;
 }
 
-/** Service ids from services[]: active services only, at least one. */
 function parse_appointment_services(array $input): array
 {
     $ids = array_values(array_unique(array_filter(array_map('intval', (array) ($input['services'] ?? [])))));
@@ -219,10 +196,6 @@ function parse_appointment_services(array $input): array
     return $ids;
 }
 
-/**
- * Validate and save a booking (new or rescheduled). $actor decides what may be chosen:
- * staff choose owner, veterinarian and status; owners book for their own pets and their request starts as pending.
- */
 function save_appointment(array $input, array $actor, ?int $id = null): int
 {
     $isOwner = $actor['role'] === ROLE_OWNER;
@@ -234,8 +207,6 @@ function save_appointment(array $input, array $actor, ?int $id = null): int
         'notes' => ['notes', 'max:2000'],
     ];
     if ($isOwner) {
-        // the owner may name a veterinarian they would like. It is a preference only:
-        // it does not narrow the times offered, and the clinic can assign someone else.
         $rules['preferred_vet_id'] = ['preferred veterinarian', 'exists:users.user_id,role=veterinarian,status=active'];
         unset($rules['veterinarian_id']);
     } else {
@@ -278,7 +249,6 @@ function save_appointment(array $input, array $actor, ?int $id = null): int
         }
     }
     $status = $existing ? $existing['status_name'] : ($isOwner ? 'pending' : $v['status']);
-    // Owners never assign a veterinarian: a new request has none, and a change keeps the clinic's choice.
     $vetId = $isOwner
         ? ($existing && $existing['veterinarian_id'] !== null ? (int) $existing['veterinarian_id'] : null)
         : ($v['veterinarian_id'] !== null ? (int) $v['veterinarian_id'] : null);
@@ -289,12 +259,10 @@ function save_appointment(array $input, array $actor, ?int $id = null): int
     $date = $v['appointment_date'];
     $start = tmin($v['appointment_time']);
     $length = services_length($services);
-    // when the clinic moves an appointment, the new time is proposed to the owner.
     // The current time stands until the owner approves it in the portal.
     $propose = $existing !== null && !$isOwner && ($existing['appointment_date'] !== $date || tmin($existing['appointment_time']) !== $start);
 
     $newId = transaction(function () use ($id, $date, $start, $length, $vetId, $pet, $ownerId, $status, $services, $v, $actor, $isOwner, $existing, $propose) {
-        // One booking at a time: lock the veterinarians so two people cannot take the same slot.
         q("SELECT user_id FROM users WHERE role = 'veterinarian' FOR UPDATE");
         $problem = slot_problem($date, $start, $length, $vetId, (int) $pet['pet_id'], $id);
         if ($problem !== null) {
@@ -305,7 +273,6 @@ function save_appointment(array $input, array $actor, ?int $id = null): int
             'appointment_date' => $date, 'appointment_time' => min_to_time($start) . ':00', 'notes' => $v['notes'],
         ];
         if ($propose) {
-            // The other changes (veterinarian, services, notes) apply now, so they must also fit the current time.
             $now = slot_problem($existing['appointment_date'], tmin($existing['appointment_time']), $length, $vetId, (int) $pet['pet_id'], $id, null, true);
             if ($now !== null) {
                 throw new UserError('Please fix the highlighted fields.', ['veterinarian_id' => 'Until the owner approves the new time, the appointment stays at '
@@ -335,10 +302,6 @@ function save_appointment(array $input, array $actor, ?int $id = null): int
     return $newId;
 }
 
-/**
- * The owner answers a new time the clinic proposed. Approved: the appointment moves and the owner
- * gets the usual "moved" email. Declined: the original time stands. Either way the answer is noted on the appointment.
- */
 function answer_proposed_time(int $id, bool $approve, array $owner): string
 {
     $a = find_appointment($id);
@@ -359,7 +322,6 @@ function answer_proposed_time(int $id, bool $approve, array $owner): string
         q("SELECT user_id FROM users WHERE role = 'veterinarian' FOR UPDATE");
         $problem = slot_problem($a['proposed_date'], tmin($a['proposed_time']), $a['length'], $a['veterinarian_id'] !== null ? (int) $a['veterinarian_id'] : null, (int) $a['pet_id'], $id);
         if ($problem !== null) {
-            // The time cannot be taken any more (it has passed, or the hours changed): drop it and keep the original.
             update('appointments', $clear + ['notes' => $note('could not be used')], 'appointment_id = ?', [$id]);
             return false;
         }
@@ -373,7 +335,6 @@ function answer_proposed_time(int $id, bool $approve, array $owner): string
     return 'approved';
 }
 
-/** The clinic takes back a new time it proposed; the appointment keeps its current time. */
 function withdraw_proposed_time(int $id, array $actor): void
 {
     $a = find_appointment($id);
@@ -384,10 +345,6 @@ function withdraw_proposed_time(int $id, array $actor): void
     update('appointments', ['proposed_date' => null, 'proposed_time' => null, 'proposed_at' => null, 'notes' => trim(($a['notes'] ?? '') . "\n" . $line)], 'appointment_id = ?', [$id]);
 }
 
-/**
- * Move an appointment along its workflow (Table 19). Returns the new status.
- * pending → confirmed (needs a veterinarian) or cancelled; confirmed → completed, cancelled or no-show.
- */
 function change_appointment_status(int $id, string $to, array $actor, ?int $vetId = null, string $reason = ''): string
 {
     $a = find_appointment($id);
@@ -416,7 +373,6 @@ function change_appointment_status(int $id, string $to, array $actor, ?int $vetI
     transaction(function () use ($a, $id, $to, $vetId, $reason, $actor) {
         $data = ['status_id' => appt_status_id($to)];
         if (!in_array($to, APPT_ACTIVE, true)) {
-            // A proposed new time means nothing once the visit is cancelled, done or missed.
             $data += ['proposed_date' => null, 'proposed_time' => null, 'proposed_at' => null];
         }
         if ($to === 'confirmed') {
@@ -440,8 +396,6 @@ function change_appointment_status(int $id, string $to, array $actor, ?int $vetI
         update('appointments', $data, 'appointment_id = ?', [$id]);
     });
 
-    // owners are emailed on confirmed, cancelled, rescheduled and no-show;
-    // not on completed, since the owner was there and the bill carries the summary.
     if (in_array($to, ['confirmed', 'cancelled', 'no-show'], true)) {
         notify_appointment($id, $to, trim($reason));
     }
@@ -472,7 +426,6 @@ function find_appointment(int $id): array
     return $a;
 }
 
-/** Appointments matching the schedule filters (Table 18), sorted by date and time. */
 function appointment_list(string $from, string $to, ?int $vetId = null, string $status = '', string $term = ''): array
 {
     $where = ['a.appointment_date BETWEEN ? AND ?'];
@@ -501,10 +454,6 @@ function appointment_list(string $from, string $to, ?int $vetId = null, string $
     return $rows;
 }
 
-/**
- * Requests waiting to be confirmed: pending visits from today on, soonest first.
- * Shown at the top of the Dashboard and Appointments. "online" marks a request the owner made in the portal.
- */
 function appointment_requests(): array
 {
     return q_all("SELECT a.appointment_id, a.appointment_date, a.appointment_time, a.created_at, (a.created_by = a.owner_id) AS online,
@@ -518,7 +467,6 @@ function appointment_requests(): array
                   ORDER BY a.appointment_date, a.appointment_time, a.appointment_id");
 }
 
-/** Changes whenever any appointment is added or changed: lets open schedules know to refresh. */
 function schedule_stamp(): string
 {
     $r = q_row('SELECT COUNT(*) AS n, COALESCE(MAX(updated_at), \'\') AS u, COALESCE(MAX(appointment_id), 0) AS m FROM appointments');
@@ -527,7 +475,6 @@ function schedule_stamp(): string
 
 // ---------------- Email (Figure 27) ----------------
 
-/** Email the owner about their appointment. $event: requested, confirmed, rescheduled, cancelled, reminder. */
 function notify_appointment(int $id, string $event, string $reason = ''): ?int
 {
     $settingKey = match ($event) {
@@ -568,7 +515,6 @@ function notify_appointment(int $id, string $event, string $reason = ''): ?int
     return send_email($type, (int) $a['owner_id'], $a['owner_email'], $subject, email_body($a['owner_first_name'], $paras), $id);
 }
 
-/** Send reminders for confirmed appointments starting within the reminder window that have not had one. */
 function send_due_reminders(): int
 {
     if (setting('notify_reminders', '1') !== '1') {
@@ -588,7 +534,6 @@ function send_due_reminders(): int
 
 // ---------------- Form data ----------------
 
-/** Pets grouped by owner id for the booking form: {ownerId: [{id, name}]} */
 function pets_by_owner(): array
 {
     $out = [];
@@ -598,7 +543,6 @@ function pets_by_owner(): array
     return $out;
 }
 
-/** Active services with price and duration, grouped by category, for the checkboxes. */
 function bookable_services(): array
 {
     $out = [];
@@ -676,7 +620,6 @@ route('GET', '/appointments/stamp', function () {
     return json_response(['stamp' => schedule_stamp()]);
 });
 
-/** Free start times for the booking form (real-time slot check, Table 17). */
 route('GET', '/appointments/slots', function () {
     $user = require_login();
     $date = query_param('date');

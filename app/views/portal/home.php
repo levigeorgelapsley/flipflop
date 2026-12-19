@@ -1,6 +1,4 @@
-<?php /** @var array $user @var array $pets @var array $upcoming @var array $owing @var string $balance */
-// No figure strip here: the page is built on the two real things, visits and pets.
-// The balance shows only as a notice line, and only when something is owed.
+<?php
 ?>
 <div class="page-head mb-4">
   <h1>Hello, <?= e($user['first_name']) ?></h1>

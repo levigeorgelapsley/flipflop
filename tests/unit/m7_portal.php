@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Module 7, unit: signed links and password rules. Signed links read the user row, so these use the test database.
 
 test('signed link: a fresh link reads back as its user', function () {
     $u = make_owner(['status' => 'pending']);
@@ -19,7 +18,6 @@ test('signed link: forged, altered, expired and wrong-purpose links are refused'
     assert_same(null, read_link_token('verify', $payload . '.' . strrev($sig)), 'bad signature');
     assert_same(null, read_link_token('verify', $payload), 'no signature');
     assert_same(null, read_link_token('verify', ''), 'empty');
-    // Swap the user id inside the payload: the signature no longer matches.
     $data = json_decode(base64_decode(strtr($payload, '-_', '+/')), true);
     $data['u'] = (int) $other['user_id'];
     $forged = rtrim(strtr(base64_encode(json_encode($data)), '+/', '-_'), '=');

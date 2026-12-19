@@ -1,11 +1,7 @@
-// Module 7 end-to-end: a pet owner signs up on a phone, confirms by the emailed link, adds a pet,
-// requests an appointment with live free times, sees their pet's records and bills, cancels a
-// request, and changes their details; and owners are kept to their own data.
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { expect, expectText } from '../expect.mjs';
 
-// The returning owner, with pets, visits and bills, comes from the module 6 data (safe to run twice).
 const returning = 'reports.owner@example.test';
 
 const email = 'joy.' + Date.now().toString(36) + '@example.test';
@@ -13,7 +9,6 @@ const password = 'kulot2026';
 const today = () => new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
 const primaries = (b) => b.eval(`[...document.querySelectorAll('.btn-primary')].filter(e => e.offsetParent !== null).length`);
 
-/** The next day the clinic is open, from the settings. */
 function openDay(t) {
   const days = String(t.sql("SELECT setting_value AS v FROM clinic_settings WHERE setting_key = 'open_days'")[0]?.v || '1,2,3,4,5,6').split(',').map(Number);
   const d = new Date(Date.now() + 8 * 3600 * 1000);
@@ -79,7 +74,6 @@ export default {
     expect((await b.url()).endsWith('/portal'), 'owner home');
     expectText(await b.text('h1'), 'Hello, Joy');
     expectText(await b.bodyText(), 'Add your first pet');
-    // Design review verdict 2: no figure strip on the home page, and no balance line while nothing is owed.
     expect(!(await b.exists('.metrics')), 'no figure strip on the portal home');
     expect(!(await b.exists('.notice-line')), 'no balance line when nothing is owed');
     await t.shoot('m7-home-empty', '/portal');
@@ -148,7 +142,6 @@ export default {
     const [pet] = t.sql('SELECT p.pet_id, p.pet_name FROM pets p JOIN users u ON u.user_id = p.owner_id WHERE u.email = ? ORDER BY p.pet_id LIMIT 1', [returning]);
     const recs = t.sql('SELECT record_type, diagnosis FROM medical_records WHERE pet_id = ?', [pet.pet_id]);
     await t.shoot('m7-home', '/portal');
-    // The home lists every pet with a link to its record; the balance line appears only when something is owed.
     const [own] = t.sql("SELECT COUNT(*) AS n FROM pets p JOIN users u ON u.user_id = p.owner_id WHERE u.email = ?", [returning]);
     expect((await b.eval(`document.querySelectorAll('.pet-list a.pet-row[href*="/portal/pets/"]').length`)) === Number(own.n), 'one row per pet, each linked to its record');
     const [owed] = t.sql("SELECT COUNT(*) AS n FROM bills b JOIN users u ON u.user_id = b.owner_id WHERE u.email = ? AND b.payment_status <> 'paid'", [returning]);

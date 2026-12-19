@@ -1,10 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// "Add" for the clinic, the owner's preferred veterinarian, new times the owner approves,
-// the clinic's real services, weight and temperature per visit, the clinic's details, and hours per day.
 
-/** A future day the clinic is open on, $ahead days or more from today, optionally a given weekday (1 = Monday). */
 function r3_day(int $ahead = 1, ?int $weekday = null): string
 {
     $open = clinic_hours()['days'];
@@ -42,7 +39,6 @@ function r3_load_clinic_data(): void
 test('preferred vet: stored as a preference, shown to staff, never assigned by the owner and never narrows the times', function () {
     $w = r3_world();
     $day = r3_day(2);
-    // Dr. Rizal is busy at 10:00, but the clinic has another vet free, so 10:00 is still offered.
     $busy = make_pet(make_owner()['user_id']);
     make_appointment($busy, ['appointment_date' => $day, 'appointment_time' => '10:00:00', 'veterinarian_id' => $w['vet2']['user_id']]);
     assert_true(in_array('10:00', available_slots($day, 30), true), '10:00 is free with any vet');
@@ -81,7 +77,6 @@ test('reschedule by the clinic: the new time is proposed, the old one stands, th
     assert_contains('New time proposed for Kulot', $mail['subject']);
     assert_contains('stays on', $mail['body']);
     assert_contains('approve or decline', $mail['body']);
-    // The proposed slot is held: with the other vet busy at 14:00 too, nobody else can take it.
     make_appointment(make_pet(make_owner()['user_id']), ['appointment_date' => $later, 'appointment_time' => '14:00:00', 'veterinarian_id' => $w['vet2']['user_id']]);
     assert_false(in_array('14:00', available_slots($later, 30), true), 'held for the owner');
 });
@@ -131,7 +126,6 @@ test('reschedule: withdrawing or cancelling clears the proposal; other changes m
     save_appointment($in, $w['staff'], $id);
     change_appointment_status($id, 'cancelled', $w['staff']);
     assert_same(null, find_appointment($id)['proposed_date'], 'cleared on cancel');
-    // Changing the vet along with the time: the vet must also be free at the current time, which still stands.
     $c = save_appointment(['owner_id' => $w['owner']['user_id'], 'pet_id' => $w['pet']['pet_id'], 'appointment_date' => r3_day(2), 'appointment_time' => '11:00',
         'veterinarian_id' => $w['vet']['user_id'], 'status' => 'confirmed', 'services' => [$w['svc']['service_id']]], $w['staff']);
     make_appointment(make_pet(make_owner()['user_id']), ['appointment_date' => r3_day(2), 'appointment_time' => '11:00:00', 'veterinarian_id' => $w['vet2']['user_id']]);

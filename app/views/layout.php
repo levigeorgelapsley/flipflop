@@ -1,5 +1,4 @@
 <?php
-/** @var string $content @var string $title */
 $user = current_user();
 $flashes = take_flashes();
 $clinic = setting('clinic_name', 'Paws, Beaks & Hooves Veterinary Clinic');

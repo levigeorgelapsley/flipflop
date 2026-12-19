@@ -1,4 +1,4 @@
-<?php /** @var array $bill @var array $user @var array $emails @var array $errors @var array $state */
+<?php
 $b = $bill;
 $owing = (float) $b['balance'] > 0;
 $editable = bill_items_editable($b);

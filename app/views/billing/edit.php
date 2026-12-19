@@ -1,4 +1,4 @@
-<?php /** @var array $bill @var array $errors @var array $state */ ?>
+<?php ?>
 <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
   <div>
     <?= back_link('billing/' . $bill['bill_id'], 'Bill ' . invoice_code((int) $bill['bill_id'])) ?>

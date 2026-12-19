@@ -1,6 +1,4 @@
 <?php
-/** @var ?array $appt @var array $errors @var array $state @var array $sel @var array $slots @var array $petsByOwner @var array $services
- *  @var array $owners @var array $vets @var array $hours @var bool $isOwner @var string $action @var string $cancel */
 $petOptions = [];
 if ($sel['owner_id'] !== '') {
     foreach ($petsByOwner[$sel['owner_id']] ?? [] as $p) {

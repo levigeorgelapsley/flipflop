@@ -1,10 +1,8 @@
 <?php
 declare(strict_types=1);
 
-/** @var array<int, array{0:string,1:string,2:callable}> */
 $GLOBALS['__routes'] = [];
 
-/** Register a route. {id} matches digits; {token} matches URL-safe characters. */
 function route(string $method, string $pattern, callable $handler): void
 {
     $GLOBALS['__routes'][] = [$method, $pattern, $handler];
@@ -32,7 +30,6 @@ function dispatch(string $method, string $path): string
     abort($allowed ? 405 : 404, $allowed ? 'That action is not allowed here.' : 'Page not found.');
 }
 
-/** Run a form handler: on UserError, show the form again with the messages and the typed values. */
 function with_form(callable $onSubmit, callable $showForm): string
 {
     if (!is_post()) {

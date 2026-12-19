@@ -1,4 +1,3 @@
-/* Pet form: suggest breeds already on file for the chosen animal type. */
 (function () {
   'use strict';
   var type = document.querySelector('[data-breed-source]');

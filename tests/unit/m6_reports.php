@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Module 6, unit: the PDF writer, report cell formatting, the spreadsheet file and the date filters.
 
 test('PDF writer: a valid file with correct cross-references, page count and text', function () {
     $p = new Pdf();

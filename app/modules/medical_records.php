@@ -1,8 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Module 2: Patient records – medical history, diagnoses, treatments and prescriptions (Figure 56, Tables 37–38).
-// Veterinarians write records; clinic staff can read them; owners see their own pets' records in the portal.
 
 const RECORD_TYPES = ['checkup' => 'Checkup', 'vaccination' => 'Vaccination', 'treatment' => 'Treatment', 'surgery' => 'Surgery'];
 const RECORD_STATUSES = ['active' => 'Active', 'follow-up' => 'Needs follow-up', 'completed' => 'Completed'];
@@ -24,7 +22,6 @@ function medical_record_rules(): array
     ];
 }
 
-/** Non-empty prescription lines from prescriptions[]. */
 function parse_prescriptions(array $input): array
 {
     $out = [];

@@ -1,4 +1,4 @@
-<?php /** @var string $email @var bool $mailReady */ ?>
+<?php ?>
 <h1>Check your email</h1>
 <p class="lead">We sent a message to <strong><?= e($email) ?></strong> with the next step. Open it and follow the link to finish.</p>
 <?php if (!$mailReady): ?>

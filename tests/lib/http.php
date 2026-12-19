@@ -1,10 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/**
- * A small browser for integration tests: real HTTP requests through Apache to /paws-e2e
- * (database paws_e2e), keeping cookies and sending the CSRF token like a form would.
- */
 final class TestClient
 {
     public string $base = 'http://localhost/paws-e2e';
@@ -18,7 +14,6 @@ final class TestClient
         return $this->request('GET', $path);
     }
 
-    /** POST a form; the CSRF token is taken from the last page fetched unless given. */
     public function post(string $path, array $fields = [], bool $withCsrf = true): self
     {
         if ($withCsrf && !isset($fields['_csrf'])) {
@@ -46,7 +41,6 @@ final class TestClient
         return $this->post('login', ['email' => $email, 'password' => $password]);
     }
 
-    /** The Cookie header this client would send, for hand-built requests such as uploads. */
     public function cookieHeader(): string
     {
         return implode("; ", array_map(fn($k, $v) => "$k=$v", array_keys($this->cookies), $this->cookies));
@@ -92,7 +86,6 @@ final class TestClient
     }
 }
 
-/** Run $fn against the e2e database (the one Apache serves at /paws-e2e). */
 function on_e2e_db(callable $fn): mixed
 {
     return with_db('paws_e2e', $fn);

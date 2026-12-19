@@ -1,6 +1,5 @@
-<?php /** @var array $errors @var array $state @var array $s @var int $outside */
+<?php
 $old = $GLOBALS['__old'] ?? [];
-// After a failed save, show the days as the user left them (none ticked included), not the stored ones.
 $days = array_map('intval', $old !== [] ? (array) ($old['open_days'] ?? []) : explode(',', $s['open_days'] ?? ''));
 $val = fn($k, $d = '') => (string) ($old[$k] ?? ($s[$k] ?? $d));
 ?>
@@ -40,7 +39,6 @@ $val = fn($k, $d = '') => (string) ($old[$k] ?? ($s[$k] ?? $d));
         <p class="field-error" id="f-open_days-error" aria-live="polite"><?= isset($errors['open_days']) ? e($errors['open_days']) : '' ?></p>
       </fieldset>
       <?php
-      // A day with its own hours. Empty: that day uses the usual hours above.
       $ownHours = [];
       foreach (WEEKDAYS as $n => $d) {
           $stored = preg_match('/^(\d{2}:\d{2})-(\d{2}:\d{2})$/', (string) ($s["hours_$n"] ?? ''), $m) ? [$m[1], $m[2]] : ['', ''];

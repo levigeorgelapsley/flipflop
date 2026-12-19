@@ -1,13 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Form fields. Each has a visible label above it, an optional hint, and an error slot
- * directly under it. The browser script (assets/js/app.js) fills the same slot as the user types.
- *
- * $o keys: type, value, required, hint, attrs (extra HTML attributes), options (for select),
- *          placeholder_option (first empty choice of a select), rows (textarea), errors.
- */
 function field(string $name, string $label, array $o = []): string
 {
     $type = $o['type'] ?? 'text';
@@ -66,7 +59,6 @@ function html_attrs(array $attrs): string
     return $out;
 }
 
-/** @param array<string|int, string> $options value => label; nested arrays become <optgroup> */
 function select_options(array $options, string $selected, ?string $placeholder): string
 {
     $html = $placeholder !== null ? '<option value="">' . e($placeholder) . '</option>' : '';
@@ -91,17 +83,10 @@ function form_alert(array $state): string
 
 function icon(string $name, string $class = 'icon'): string
 {
-    // The stroke settings are set here, on the icon itself, and not only in the sprite's own <style>:
-    // phone Chrome did not apply that <style> through <use>, so icons drew as black fills and the
     // line-only ones (Reports, the Settings spokes) vanished.
     return '<svg class="' . e($class) . '" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="' . e(asset('icons.svg')) . '#' . e($name) . '"></use></svg>';
 }
 
-/**
- * The "Filters" toggle shown above a filter form at phone width (the form itself stays as it was).
- * $active lists the chosen values in plain words; the toggle counts them and names them, so a
- * filtered list never looks complete. Hidden on desktop by CSS, where the form is always open.
- */
 function filter_toggle(string $formId, array $active): string
 {
     $active = array_values(array_filter($active, fn($v) => $v !== null && $v !== ''));

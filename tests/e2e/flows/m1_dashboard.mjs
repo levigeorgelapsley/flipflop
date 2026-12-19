@@ -1,4 +1,3 @@
-// Module 1 end-to-end: the dashboard with real data, live refresh, and access rules.
 import { expect, expectText } from '../expect.mjs';
 
 const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10); // Manila date

@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 // Reading back PDFs made by app/lib/pdf.php, for the report tests.
 
-/** Text inside every page stream of a PDF (streams are compressed). */
 function pdf_page_text(string $pdf): string
 {
     preg_match_all('/stream\n(.*?)\nendstream/s', $pdf, $m);
@@ -17,7 +16,6 @@ function pdf_page_text(string $pdf): string
     return $out;
 }
 
-/** Check a PDF's cross-reference table: every offset must point at the start of its object. */
 function assert_pdf_well_formed(string $pdf): int
 {
     assert_true(str_starts_with($pdf, '%PDF-1.4'), 'starts with the PDF header');
