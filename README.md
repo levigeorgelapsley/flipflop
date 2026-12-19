@@ -2,7 +2,7 @@
 
 Capstone project: web-based appointment, records and billing system for Paws, Beaks & Hooves Veterinary Clinic (General Santos City).
 
-Made with PHP 8 (no framework), MySQL, Bootstrap 5 and some plain JavaScript. Runs on XAMPP.
+Made with pure PHP (no framework) and Bootstrap 5. Uses MySQL for the database and runs on XAMPP.
 
 ## Features
 - appointments (booking, calendar, reminders through email)
@@ -39,8 +39,7 @@ C:\xampp\php\php-win.exe "C:\clinic\paws\bin\send-reminders.php"
 ```
 
 ## Testing
-- `C:\xampp\php\php.exe tests\run.php` - unit and integration tests
-- `node tests\e2e\run.mjs` - end to end tests (needs Chrome)
+- `C:\xampp\php\php.exe tests\run.php` - runs all the tests (unit and integration)
 
 ## Folders
 - `app/lib` - helper functions (database, validation, email, pdf)
